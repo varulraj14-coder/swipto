@@ -2,10 +2,10 @@
 nixPkgs = ["nodejs_22", "openssl"]
 
 [phases.install]
-cmds = ["npm ci"]
+cmds = ["npm ci --include=dev"]
 
 [phases.build]
-cmds = ["npm run build"]
+cmds = ["npm run build && test -f dist/main.js"]
 
 [start]
 cmd = "npm run db:migrate:deploy && npm run start"

@@ -7,9 +7,9 @@
   },
   "scripts": {
     "prebuild": "prisma generate",
-    "build": "nest build",
+    "build": "nest build -p tsconfig.build.json",
     "dev": "nest start --watch",
-    "start": "node dist/src/main.js",
+    "start": "node dist/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint src test",
     "test": "jest --passWithNoTests",
