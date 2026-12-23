@@ -38,9 +38,26 @@ function isWithinSchedule(startsAt?: string | Date | null, endsAt?: string | Dat
 
 @Injectable()
 export class StorefrontCmsService {
+  private initPromise: Promise<StorefrontSnapshotDto> | null = null;
+
   constructor(private readonly prisma: PrismaService) {}
 
   private async ensureInitialized(): Promise<StorefrontSnapshotDto> {
+    const existing = await this.prisma.homepageSettings.findUnique({ where: { key: 'default' } });
+    if (existing) {
+      return this.readPublishedSnapshotFromDb();
+    }
+
+    if (!this.initPromise) {
+      this.initPromise = this.initializeDefaultSnapshot().finally(() => {
+        this.initPromise = null;
+      });
+    }
+    return this.initPromise;
+  }
+
+  private async initializeDefaultSnapshot(): Promise<StorefrontSnapshotDto> {
+    // Re-check inside lock in case another replica/request just finished initializing
     const existing = await this.prisma.homepageSettings.findUnique({ where: { key: 'default' } });
     if (existing) {
       return this.readPublishedSnapshotFromDb();
@@ -101,12 +118,23 @@ export class StorefrontCmsService {
       footer: DEFAULT_FOOTER_SETTINGS,
     };
 
-    await this.commitSnapshotTransaction(snapshot, {
-      label: 'Initial Stitch Reference Layout',
-      publishedById: null,
-      publishedByName: 'System',
-      keepExistingDraft: false,
-    });
+    try {
+      await this.commitSnapshotTransaction(snapshot, {
+        label: 'Initial Stitch Reference Layout',
+        publishedById: null,
+        publishedByName: 'System',
+        keepExistingDraft: false,
+      });
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'P2002') {
+        const afterRace = await this.prisma.homepageSettings.findUnique({ where: { key: 'default' } });
+        if (afterRace) {
+          return this.readPublishedSnapshotFromDb();
+        }
+      }
+      throw err;
+    }
 
     return snapshot;
   }
@@ -673,10 +701,18 @@ export class StorefrontCmsService {
     meta: { label?: string; publishedById?: string | null; publishedByName?: string | null; keepExistingDraft?: boolean },
   ) {
     return this.prisma.$transaction(async (tx) => {
-      // 1. Validate coupon references (don't fail hard if coupon deleted; clear stale FK)
-      const validCoupons = await tx.coupon.findMany({ select: { id: true, code: true } });
+      // 1. Validate coupon, banner, category, and product references
+      const [validCoupons, existingBanners, existingCatsRows, existingProdRows] = await Promise.all([
+        tx.coupon.findMany({ select: { id: true, code: true } }),
+        tx.banner.findMany({ select: { id: true } }),
+        tx.category.findMany({ select: { id: true } }),
+        tx.product.findMany({ select: { id: true } }),
+      ]);
       const validCouponIds = new Set(validCoupons.map((c) => c.id));
       const couponByCode = new Map(validCoupons.map((c) => [c.code.toUpperCase(), c.id]));
+      const existingBannerIds = new Set(existingBanners.map((b) => b.id));
+      const existingCats = new Set(existingCatsRows.map((c) => c.id));
+      const existingProdIds = new Set(existingProdRows.map((p) => p.id));
 
       // 2. Sync Banner + BannerPlacement for hero (max 4) & secondary (3 slots)
       const allCmsBanners = [
@@ -701,8 +737,9 @@ export class StorefrontCmsService {
           };
         }),
       ];
-      const existingBannerIds = new Set((await tx.banner.findMany({ select: { id: true } })).map((b) => b.id));
       const keepIds: string[] = [];
+      const newBannerRows: Prisma.BannerCreateManyInput[] = [];
+      const newPlacementRows: Prisma.BannerPlacementCreateManyInput[] = [];
 
       for (const b of allCmsBanners) {
         const targetId = b.id || `banner-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -733,14 +770,19 @@ export class StorefrontCmsService {
         };
         if (existingBannerIds.has(targetId)) {
           await tx.banner.update({ where: { id: targetId }, data });
+          await tx.bannerPlacement.upsert({
+            where: { bannerId: targetId },
+            update: { slot: b.slot, sortOrder: b.sortOrder },
+            create: { bannerId: targetId, slot: b.slot, sortOrder: b.sortOrder },
+          });
         } else {
-          await tx.banner.create({ data: { id: targetId, ...data } });
+          newBannerRows.push({ id: targetId, ...data });
+          newPlacementRows.push({ bannerId: targetId, slot: b.slot, sortOrder: b.sortOrder });
         }
-        await tx.bannerPlacement.upsert({
-          where: { bannerId: targetId },
-          update: { slot: b.slot, sortOrder: b.sortOrder },
-          create: { bannerId: targetId, slot: b.slot, sortOrder: b.sortOrder },
-        });
+      }
+      if (newBannerRows.length > 0) {
+        await tx.banner.createMany({ data: newBannerRows });
+        await tx.bannerPlacement.createMany({ data: newPlacementRows, skipDuplicates: true });
       }
       // Deactivate removed banners instead of deleting image files referenced by older versions!
       await tx.banner.updateMany({
@@ -754,25 +796,27 @@ export class StorefrontCmsService {
       });
 
       // 3. Sync HomepageCategory (only for categories that still exist!)
-      const existingCats = new Set((await tx.category.findMany({ select: { id: true } })).map((c) => c.id));
       await tx.homepageCategory.deleteMany({});
+      const catRows: Prisma.HomepageCategoryCreateManyInput[] = [];
       for (let i = 0; i < snapshot.categories.length; i++) {
         const c = snapshot.categories[i];
         if (!existingCats.has(c.categoryId)) continue;
-        await tx.homepageCategory.create({
-          data: {
-            categoryId: c.categoryId,
-            displayName: c.displayName ?? null,
-            bgColor: c.bgColor || '#EFFAF3',
-            isVisible: c.isVisible,
-            sortOrder: i,
-          },
+        catRows.push({
+          categoryId: c.categoryId,
+          displayName: c.displayName ?? null,
+          bgColor: c.bgColor || '#EFFAF3',
+          isVisible: c.isVisible,
+          sortOrder: i,
         });
+      }
+      if (catRows.length > 0) {
+        await tx.homepageCategory.createMany({ data: catRows });
       }
 
       // 4. Sync HomepageSection + HomepageSectionProduct
-      const existingProdIds = new Set((await tx.product.findMany({ select: { id: true } })).map((p) => p.id));
       await tx.homepageSection.deleteMany({});
+      const sectionRows: Prisma.HomepageSectionCreateManyInput[] = [];
+      const sectionProductRows: Prisma.HomepageSectionProductCreateManyInput[] = [];
       for (let i = 0; i < snapshot.sections.length; i++) {
         const s = snapshot.sections[i];
         const resolvedCouponId =
@@ -781,44 +825,47 @@ export class StorefrontCmsService {
             : s.couponCode
               ? couponByCode.get(s.couponCode.toUpperCase()) ?? null
               : null;
-        await tx.homepageSection.create({
-          data: {
-            id: s.id,
-            internalName: s.internalName,
-            title: s.title,
-            subtitle: s.subtitle ?? null,
-            type: s.type as HomepageSectionType,
-            selectionType: (s.selectionType as ProductSelectionType) ?? null,
-            categoryId: s.categoryId ?? null,
-            subCategory: s.subCategory ?? null,
-            brand: s.brand ?? null,
-            maxPricePaise: s.maxPricePaise ?? null,
-            itemCount: s.itemCount || 12,
-            seeAllText: s.seeAllText ?? null,
-            seeAllLink: s.seeAllLink ?? null,
-            bgColor: s.bgColor ?? null,
-            textColor: s.textColor ?? null,
-            buttonText: s.buttonText ?? null,
-            buttonLink: s.buttonLink ?? null,
-            couponCode: s.couponCode ?? null,
-            couponId: resolvedCouponId,
-            bannerImage: s.bannerImage ?? null,
-            bannerMobileImage: s.bannerMobileImage ?? null,
-            displayOrder: i,
-            isVisible: s.isVisible,
-            isSystem: s.isSystem,
-            startsAt: s.startsAt ? new Date(s.startsAt) : null,
-            endsAt: s.endsAt ? new Date(s.endsAt) : null,
-            metadata: (s.metadata as Prisma.InputJsonValue) ?? undefined,
-            products: s.productIds?.length
-              ? {
-                  create: s.productIds
-                    .filter((pid) => existingProdIds.has(pid))
-                    .map((pid, idx) => ({ productId: pid, sortOrder: idx })),
-                }
-              : undefined,
-          },
+        sectionRows.push({
+          id: s.id,
+          internalName: s.internalName,
+          title: s.title,
+          subtitle: s.subtitle ?? null,
+          type: s.type as HomepageSectionType,
+          selectionType: (s.selectionType as ProductSelectionType) ?? null,
+          categoryId: s.categoryId ?? null,
+          subCategory: s.subCategory ?? null,
+          brand: s.brand ?? null,
+          maxPricePaise: s.maxPricePaise ?? null,
+          itemCount: s.itemCount || 12,
+          seeAllText: s.seeAllText ?? null,
+          seeAllLink: s.seeAllLink ?? null,
+          bgColor: s.bgColor ?? null,
+          textColor: s.textColor ?? null,
+          buttonText: s.buttonText ?? null,
+          buttonLink: s.buttonLink ?? null,
+          couponCode: s.couponCode ?? null,
+          couponId: resolvedCouponId,
+          bannerImage: s.bannerImage ?? null,
+          bannerMobileImage: s.bannerMobileImage ?? null,
+          displayOrder: i,
+          isVisible: s.isVisible,
+          isSystem: s.isSystem,
+          startsAt: s.startsAt ? new Date(s.startsAt) : null,
+          endsAt: s.endsAt ? new Date(s.endsAt) : null,
+          metadata: (s.metadata as Prisma.InputJsonValue) ?? undefined,
         });
+        if (s.productIds?.length) {
+          const validPids = s.productIds.filter((pid) => existingProdIds.has(pid));
+          validPids.forEach((pid, idx) => {
+            sectionProductRows.push({ sectionId: s.id, productId: pid, sortOrder: idx });
+          });
+        }
+      }
+      if (sectionRows.length > 0) {
+        await tx.homepageSection.createMany({ data: sectionRows });
+      }
+      if (sectionProductRows.length > 0) {
+        await tx.homepageSectionProduct.createMany({ data: sectionProductRows, skipDuplicates: true });
       }
 
       // 5. Sync FooterSettings
@@ -898,7 +945,7 @@ export class StorefrontCmsService {
       });
 
       return version;
-    });
+    }, { maxWait: 10000, timeout: 30000 });
   }
 
   async publish(opts: { label?: string; userId?: string; userName?: string }) {

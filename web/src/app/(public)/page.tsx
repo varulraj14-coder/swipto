@@ -7,7 +7,7 @@ async function fetchHome(): Promise<StorefrontHomePayload | null> {
   try {
     const res = await fetch(`${api}/storefront/home`, {
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
     const json = await res.json();
@@ -25,7 +25,7 @@ export default async function HomePage() {
         <div className="bg-white border border-[#E8E8E8] rounded-[16px] p-8 max-w-md space-y-3">
           <h1 className="text-xl font-extrabold text-[#161616]">Swipto Storefront Unavailable</h1>
           <p className="text-sm text-[#525252]">
-            Could not reach the backend API. Make sure the NestJS server is running on port 4000.
+            Could not reach the storefront API right now. Please try again in a moment.
           </p>
           <a
             href="/"
