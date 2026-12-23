@@ -25,8 +25,11 @@ async function bootstrap() {
   });
 
   const envService = app.get(EnvService);
-  const port = envService.get('API_PORT');
+  const port = Number(process.env.PORT || envService.get('API_PORT'));
   const corsOrigins = envService.corsOrigins;
+
+  // Trust Railway's reverse proxy so client IPs and secure cookies work correctly
+  app.set('trust proxy', 1);
 
   app.use(compression());
   app.use(cookieParser());
@@ -62,8 +65,8 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(port);
-  logger.log(`SWIFTOO 2.0 NestJS API running on http://localhost:${port}/api/v1`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`SWIFTOO 2.0 NestJS API running on http://0.0.0.0:${port}/api/v1`);
   logger.log(`Swagger docs available at http://localhost:${port}/api/docs`);
 }
 
