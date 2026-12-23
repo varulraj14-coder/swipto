@@ -84,7 +84,7 @@ export function CheckoutFlow({ payment = false }: { payment?: boolean }) {
   // Auth & empty cart guards
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.replace(payment ? '/login?redirect=payment' : '/login?redirect=checkout');
+      router.replace(payment ? '/login?redirect=/payment' : '/login?redirect=/checkout');
     }
   }, [authLoading, isAuthenticated, payment, router]);
 

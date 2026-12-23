@@ -7,6 +7,7 @@ import { createSwiftooSocket } from '@/shared/api-client';
 import { USER_ROLES, type UserRoleType } from '@/shared/constants';
 import { SOCKET_EVENTS, type OrderStatusChangedPayload, type UserDto } from '@/shared/types';
 import { SOCKET_URL, webApi, webTokenStorage } from '@/lib/api';
+import { clearAuthFlow } from '@/lib/auth-flow';
 
 interface AuthContextValue {
   user: UserDto | null;
@@ -105,6 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ignore logout network errors
     }
     webTokenStorage.clearTokens();
+    clearAuthFlow();
     setUser(null);
     toast.success('Signed out');
   }, []);

@@ -48,17 +48,21 @@ export function maskIdentifierLocal(type: 'mobile' | 'email', contact: string): 
 
 export function sanitizeInternalRedirect(target?: string | null): string {
   if (!target || typeof target !== 'string') return '/';
-  if (!target.startsWith('/') || target.startsWith('//')) return '/';
+  const trimmed = target.trim();
+  if (trimmed === 'checkout') return '/checkout';
+  if (trimmed === 'payment') return '/payment';
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return '/';
   if (
-    target.startsWith('/login') ||
-    target.startsWith('/signup') ||
-    target.startsWith('/forgot-password') ||
-    target.startsWith('/reset-password') ||
-    target.startsWith('/auth/')
+    trimmed.startsWith('/login') ||
+    trimmed.startsWith('/signup') ||
+    trimmed.startsWith('/forgot-password') ||
+    trimmed.startsWith('/reset-password') ||
+    trimmed.startsWith('/auth/') ||
+    trimmed.startsWith('/register')
   ) {
     return '/';
   }
-  return target;
+  return trimmed;
 }
 
 export function isValidIndianMobile(digits: string): boolean {

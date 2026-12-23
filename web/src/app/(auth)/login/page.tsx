@@ -31,16 +31,19 @@ function LoginEntryContent() {
     enableMobilePassword: true,
     enableEmailPassword: true,
     enableRegistration: true,
-    enableGuestBrowsing: true,
   });
 
   useEffect(() => {
     const existing = readAuthFlow();
     if (redirectParam) {
       writeAuthFlow({ redirect: sanitizeInternalRedirect(redirectParam) });
-    } else if (existing?.contact) {
-      if (existing.contactType === 'email') setEmail(existing.contact);
-      else setMobile(existing.contact.replace(/^\+91/, '').replace(/\D/g, '').slice(0, 10));
+    } else {
+      // Clear stale redirect from any aborted checkout login so normal sign-in goes to '/'
+      writeAuthFlow({ redirect: '/', flow: 'existing' });
+      if (existing?.contact) {
+        if (existing.contactType === 'email') setEmail(existing.contact);
+        else setMobile(existing.contact.replace(/^\+91/, '').replace(/\D/g, '').slice(0, 10));
+      }
     }
 
     customerApi
@@ -132,20 +135,12 @@ function LoginEntryContent() {
       </form>
 
       {cfg.enableRegistration !== false && (
-        <p className="text-[14px] text-[#525252] text-center">
+        <p className="text-[14px] text-[#525252] text-center pt-1">
           New to Swipto?{' '}
           <Link href="/signup" className="text-[#006B39] font-semibold hover:underline">
             Create Account
           </Link>
         </p>
-      )}
-
-      {cfg.enableGuestBrowsing !== false && (
-        <div className="text-center pt-1">
-          <Link href="/" className="text-[12px] text-[#525252] hover:text-[#161616] underline">
-            Continue as Guest
-          </Link>
-        </div>
       )}
     </AuthShell>
   );

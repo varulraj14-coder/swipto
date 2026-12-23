@@ -95,11 +95,14 @@ export default function CompleteProfilePage() {
       setSession(res.user, res.accessToken, res.refreshToken);
       const flow = readAuthFlow();
       writeAuthFlow({
-        flow: flow?.redirect?.startsWith('/checkout') ? 'checkout' : 'new',
+        flow:
+          flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
+            ? 'checkout'
+            : 'new',
         userName: res.user.name,
         registrationToken: undefined,
       });
-      router.push('/auth/success');
+      router.replace('/auth/success');
     } catch (err) {
       setError((err as Error).message || 'Could not complete registration.');
     } finally {

@@ -54,18 +54,21 @@ export default function LoginPasswordPage() {
       setSession(res.user, res.accessToken, res.refreshToken);
       const flow = readAuthFlow();
       if (res.user.role === 'ADMIN') {
-        router.push('/admin');
+        router.replace('/admin');
         return;
       }
       if (res.user.role === 'DELIVERY_PARTNER') {
-        router.push('/delivery');
+        router.replace('/delivery');
         return;
       }
       writeAuthFlow({
-        flow: flow?.redirect?.startsWith('/checkout') ? 'checkout' : 'existing',
+        flow:
+          flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
+            ? 'checkout'
+            : 'existing',
         userName: res.user.name,
       });
-      router.push('/auth/success');
+      router.replace('/auth/success');
     } catch (err) {
       setError((err as Error).message || 'Incorrect credentials. Please try again or use OTP.');
     } finally {

@@ -81,10 +81,13 @@ export default function LoginOtpPage() {
         const flow = readAuthFlow();
         setSession(res.user, res.accessToken, res.refreshToken);
         writeAuthFlow({
-          flow: flow?.redirect?.startsWith('/checkout') ? 'checkout' : 'existing',
+          flow:
+            flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
+              ? 'checkout'
+              : 'existing',
           userName: res.user.name,
         });
-        router.push('/auth/success');
+        router.replace('/auth/success');
       }
     } catch (err) {
       setError((err as Error).message || 'Invalid or expired OTP.');

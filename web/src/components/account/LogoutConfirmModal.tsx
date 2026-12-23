@@ -43,7 +43,7 @@ export function LogoutConfirmModal({
         <div>
           <h2 className="text-[16px] font-semibold text-[#161616]">Logout from Swipto?</h2>
           <p className="text-[14px] text-[#737373] mt-1">
-            You will need to sign in again with your email and password to place orders.
+            You will need to sign in again with your mobile number or email to place orders.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">

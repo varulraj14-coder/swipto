@@ -1,10 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
+  Bell,
   ChevronDown,
   Heart,
+  HelpCircle,
+  LogOut,
+  MapPin,
+  Package,
+  RotateCcw,
   ShoppingCart,
   Tag,
   User,
@@ -26,9 +33,30 @@ export function StorefrontHeader({
   onOpenCart?: () => void;
   forceMobile?: boolean;
 }) {
-  const { user, isAuthenticated, cartCount, cartSubtotal, selectedLocation } = useStore();
+  const router = useRouter();
+  const { user, isAuthenticated, cartCount, cartSubtotal, selectedLocation, logout } = useStore();
   const [locOpen, setLocOpen] = useState(false);
   const [internalCartOpen, setInternalCartOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!accountMenuOpen) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAccountMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [accountMenuOpen]);
 
   const openCart = onOpenCart ?? (() => setInternalCartOpen(true));
   const wishlistCount = user?.wishlistProductIds?.length ?? 0;
@@ -37,6 +65,22 @@ export function StorefrontHeader({
   const locText =
     selectedLocation?.label?.split(',').slice(0, 2).join(',') ||
     (preferredAddr ? `${preferredAddr.city} ${preferredAddr.pincode}` : 'Adyar, Chennai 600020');
+
+  const accountItems = [
+    { href: '/profile', label: 'My Profile', Icon: User },
+    { href: '/orders', label: 'My Orders', Icon: Package },
+    { href: '/account/addresses', label: 'Saved Addresses', Icon: MapPin },
+    { href: '/wishlist', label: 'Wishlist', Icon: Heart },
+    { href: '/account/notifications', label: 'Notifications', Icon: Bell },
+    { href: '/account/returns', label: 'Returns & Refunds', Icon: RotateCcw },
+    { href: '/account/support', label: 'Help & Support', Icon: HelpCircle },
+  ];
+
+  const handleLogout = async () => {
+    setAccountMenuOpen(false);
+    await logout();
+    router.replace('/');
+  };
 
   return (
     <>
@@ -122,15 +166,72 @@ export function StorefrontHeader({
               </Link>
             )}
 
-            <Link
-              href={isAuthenticated ? '/profile' : '/login'}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#E8E8E8] hover:border-[#008749] text-[#161616] font-semibold text-[14px] transition-colors"
-            >
-              <User size={19} />
-              <span className={forceMobile ? 'hidden' : 'hidden sm:inline'}>
-                {isAuthenticated && user?.name ? user.name.split(' ')[0] : 'Login'}
-              </span>
-            </Link>
+            {!isAuthenticated ? (
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#E8E8E8] hover:border-[#008749] text-[#161616] font-semibold text-[14px] transition-colors whitespace-nowrap"
+              >
+                <User size={19} />
+                <span className={forceMobile ? 'hidden' : 'hidden sm:inline'}>
+                  Login / Sign Up
+                </span>
+              </Link>
+            ) : (
+              <div ref={accountRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAccountMenuOpen((v) => !v)}
+                  aria-expanded={accountMenuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Account menu"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] border border-[#E8E8E8] hover:border-[#008749] text-[#161616] font-semibold text-[14px] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <User size={19} />
+                  <span className={forceMobile ? 'hidden' : 'hidden sm:inline max-w-[110px] truncate'}>
+                    {user?.name?.split(' ')[0] || 'My Account'}
+                  </span>
+                  <ChevronDown size={14} className="text-[#737373] hidden sm:inline shrink-0" />
+                </button>
+
+                {accountMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-lg border border-[#E8E8E8] py-1.5 z-50"
+                  >
+                    <div className="px-4 py-2 border-b border-[#F0F0F0]">
+                      <p className="text-[13px] font-bold text-[#161616] truncate">
+                        {user?.name || 'My Account'}
+                      </p>
+                      <p className="text-[11px] text-[#737373] truncate">
+                        {user?.phone || user?.email || ''}
+                      </p>
+                    </div>
+                    {accountItems.map(({ href, label, Icon }) => (
+                      <Link
+                        key={href}
+                        role="menuitem"
+                        href={href}
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[#161616] hover:bg-[#EFFAF3] hover:text-[#006B39] transition-colors"
+                      >
+                        <Icon size={16} className="text-[#737373]" />
+                        <span>{label}</span>
+                      </Link>
+                    ))}
+                    <div className="my-1 border-t border-[#F0F0F0]" />
+                    <button
+                      role="menuitem"
+                      type="button"
+                      onClick={() => void handleLogout()}
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+                    >
+                      <LogOut size={16} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
             {!forceMobile && (
               <button

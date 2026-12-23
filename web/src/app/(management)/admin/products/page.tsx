@@ -28,6 +28,29 @@ export default function AdminProductsPage() {
   const [filterCategoryId, setFilterCategoryId] = useState('');
   const [filterSubCategoryId, setFilterSubCategoryId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [imageFilter, setImageFilter] = useState<
+    'all' | 'verified' | 'ai' | 'missing' | 'missing_info' | 'draft'
+  >('all');
+
+  const getImageKind = (p: ProductDto): 'verified' | 'ai' | 'missing' => {
+    const first = p.images?.[0] || '';
+    if (!first) return 'missing';
+    if (first.startsWith('/images/products/')) return 'ai';
+    return 'verified';
+  };
+
+  const hasMissingInfo = (p: ProductDto): boolean =>
+    !p.brand || !p.description || !p.packSize || (p.highlights?.length ?? 0) === 0;
+
+  const visibleProducts = products.filter((p) => {
+    if (imageFilter === 'all') return true;
+    if (imageFilter === 'verified') return getImageKind(p) === 'verified';
+    if (imageFilter === 'ai') return getImageKind(p) === 'ai';
+    if (imageFilter === 'missing') return getImageKind(p) === 'missing';
+    if (imageFilter === 'missing_info') return hasMissingInfo(p);
+    if (imageFilter === 'draft') return p.status === 'DRAFT' || !p.isActive;
+    return true;
+  });
 
   const loadData = async () => {
     try {
@@ -401,6 +424,33 @@ export default function AdminProductsPage() {
             </select>
           </div>
 
+          {/* Image Source & Quality Filters (Admin-only) */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            {(
+              [
+                ['all', 'All Products'],
+                ['verified', 'Verified / Uploaded Images'],
+                ['ai', 'AI Generated (Pending Approval)'],
+                ['missing', 'Missing Images'],
+                ['missing_info', 'Missing Product Info'],
+                ['draft', 'Draft / Inactive'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setImageFilter(key)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                  imageFilter === key
+                    ? 'bg-[#008749] text-white border-[#008749]'
+                    : 'bg-white text-[#525252] border-[#E8E8E8] hover:border-[#008749]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
           <div className="admin-card overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -409,9 +459,14 @@ export default function AdminProductsPage() {
                     <input
                       type="checkbox"
                       aria-label="Select all"
-                      checked={products.length > 0 && selectedIds.length === products.length}
+                      checked={
+                        visibleProducts.length > 0 &&
+                        selectedIds.length === visibleProducts.length
+                      }
                       onChange={(e) =>
-                        setSelectedIds(e.target.checked ? products.map((p) => p.id) : [])
+                        setSelectedIds(
+                          e.target.checked ? visibleProducts.map((p) => p.id) : [],
+                        )
                       }
                     />
                   </th>
@@ -426,7 +481,16 @@ export default function AdminProductsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8E8E8]">
-                {products.map((p) => (
+                {visibleProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="p-8 text-center text-xs text-[#737373]">
+                      No products match the selected filter on this page.
+                    </td>
+                  </tr>
+                ) : (
+                  visibleProducts.map((p) => {
+                    const imgKind = getImageKind(p);
+                    return (
                   <tr key={p.id} className="hover:bg-[#F7F8FA]">
                     <td className="p-3.5">
                       <input
@@ -454,7 +518,19 @@ export default function AdminProductsPage() {
                           >
                             {p.name}
                           </Link>
-                          <p className="text-[11px] text-[#737373]">{p.brand || '—'}</p>
+                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                            <span className="text-[11px] text-[#737373]">{p.brand || '—'}</span>
+                            {imgKind === 'ai' && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#FFFBE6] text-[#9A6E00] text-[10px] font-bold">
+                                AI Mockup
+                              </span>
+                            )}
+                            {imgKind === 'missing' && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#DC2626] text-[10px] font-bold">
+                                Missing Img
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </td>
@@ -519,7 +595,9 @@ export default function AdminProductsPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>

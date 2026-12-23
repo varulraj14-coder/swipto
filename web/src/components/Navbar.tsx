@@ -4,12 +4,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  Bell,
   ChevronDown,
   Clock,
   Heart,
+  HelpCircle,
   LogOut,
   MapPin,
   Package,
+  RotateCcw,
   Search,
   ShoppingCart,
   User,
@@ -264,10 +267,10 @@ export function Navbar() {
             {!isAuthenticated ? (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl border border-card-border bg-white text-xs font-bold text-text-primary hover:bg-main-bg transition-colors"
+                className="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl border border-card-border bg-white text-xs font-bold text-text-primary hover:bg-main-bg transition-colors whitespace-nowrap"
               >
                 <User size={16} aria-hidden="true" />
-                <span className="hidden sm:inline">Sign in</span>
+                <span className="hidden sm:inline">Login / Sign Up</span>
               </Link>
             ) : (
               <div ref={profileRef} className="relative">
@@ -277,13 +280,13 @@ export function Navbar() {
                   aria-expanded={showProfileMenu}
                   aria-haspopup="menu"
                   aria-label="Account menu"
-                  className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[44px] rounded-xl border border-card-border bg-main-bg hover:bg-surface-subtle text-text-primary font-bold text-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-2.5 py-1.5 min-h-[44px] rounded-xl border border-card-border bg-main-bg hover:bg-surface-subtle text-text-primary font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <span className="w-7 h-7 rounded-lg bg-brand-primary text-white flex items-center justify-center font-extrabold text-xs">
                     {user?.name?.charAt(0).toUpperCase() || 'U'}
                   </span>
-                  <span className="hidden md:inline max-w-[96px] truncate">
-                    {user?.name}
+                  <span className="hidden md:inline max-w-[108px] truncate">
+                    {user?.name?.split(' ')[0] || 'My Account'}
                   </span>
                   <ChevronDown
                     size={14}
@@ -294,47 +297,48 @@ export function Navbar() {
                 {showProfileMenu && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-1.5 w-52 bg-white rounded-2xl shadow-lg border border-card-border py-1.5 z-50"
+                    className="absolute right-0 mt-1.5 w-56 bg-white rounded-2xl shadow-lg border border-card-border py-1.5 z-50"
                   >
-                    <Link
-                      role="menuitem"
-                      href="/profile"
-                      onClick={() => setShowProfileMenu(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-text-primary hover:bg-main-bg min-h-[44px]"
-                    >
-                      <User size={16} className="text-text-secondary" />
-                      <span>My Profile</span>
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/orders"
-                      onClick={() => setShowProfileMenu(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-text-primary hover:bg-main-bg min-h-[44px]"
-                    >
-                      <Package size={16} className="text-text-secondary" />
-                      <span>My Orders</span>
-                    </Link>
-                    <Link
-                      role="menuitem"
-                      href="/wishlist"
-                      onClick={() => setShowProfileMenu(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-text-primary hover:bg-main-bg min-h-[44px]"
-                    >
-                      <Heart size={16} className="text-text-secondary" />
-                      <span>Wishlist</span>
-                    </Link>
+                    <div className="px-4 py-2 border-b border-card-border">
+                      <p className="text-xs font-bold text-text-primary truncate">
+                        {user?.name || 'My Account'}
+                      </p>
+                      <p className="text-[11px] text-text-secondary truncate">
+                        {user?.phone || user?.email || ''}
+                      </p>
+                    </div>
+                    {[
+                      { href: '/profile', label: 'My Profile', Icon: User },
+                      { href: '/orders', label: 'My Orders', Icon: Package },
+                      { href: '/account/addresses', label: 'Saved Addresses', Icon: MapPin },
+                      { href: '/wishlist', label: 'Wishlist', Icon: Heart },
+                      { href: '/account/notifications', label: 'Notifications', Icon: Bell },
+                      { href: '/account/returns', label: 'Returns & Refunds', Icon: RotateCcw },
+                      { href: '/account/support', label: 'Help & Support', Icon: HelpCircle },
+                    ].map(({ href, label, Icon }) => (
+                      <Link
+                        key={href}
+                        role="menuitem"
+                        href={href}
+                        onClick={() => setShowProfileMenu(false)}
+                        className="flex items-center gap-2.5 px-4 py-2 text-sm font-medium text-text-primary hover:bg-main-bg transition-colors"
+                      >
+                        <Icon size={16} className="text-text-secondary" />
+                        <span>{label}</span>
+                      </Link>
+                    ))}
                     <div className="my-1 border-t border-card-border" />
                     <button
                       role="menuitem"
                       type="button"
                       onClick={() => {
                         setShowProfileMenu(false);
-                        void logout();
+                        void logout().then(() => router.replace('/'));
                       }}
-                      className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[#C62828] hover:bg-[#FDECEC] min-h-[44px] cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-4 py-2 text-sm font-semibold text-[#C62828] hover:bg-[#FDECEC] cursor-pointer"
                     >
                       <LogOut size={16} />
-                      <span>Sign Out</span>
+                      <span>Logout</span>
                     </button>
                   </div>
                 )}

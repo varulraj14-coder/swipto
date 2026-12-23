@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Clock, Zap } from 'lucide-react';
@@ -11,7 +11,9 @@ import { useAuth } from '@/providers/AuthProvider';
 export default function AuthSuccessPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const [countdown, setCountdown] = useState(4);
+  const redirectedRef = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [countdown, setCountdown] = useState(2);
   const [target, setTarget] = useState('/');
   const [flowKind, setFlowKind] = useState<'existing' | 'new' | 'checkout'>('existing');
   const [displayName, setDisplayName] = useState('');
@@ -19,30 +21,38 @@ export default function AuthSuccessPage() {
   useEffect(() => {
     const flow = readAuthFlow();
     const safeDest = sanitizeInternalRedirect(flow?.redirect);
-    setTarget(safeDest);
-    const derivedFlow = safeDest.startsWith('/checkout')
-      ? 'checkout'
-      : flow?.flow === 'new'
-        ? 'new'
-        : 'existing';
-    setFlowKind(derivedFlow);
+    const isCheckoutFlow =
+      safeDest.startsWith('/checkout') || safeDest.startsWith('/payment');
+    const finalDest = isCheckoutFlow
+      ? safeDest.startsWith('/payment')
+        ? '/payment'
+        : '/checkout'
+      : safeDest;
+
+    setTarget(finalDest);
+    setFlowKind(isCheckoutFlow ? 'checkout' : flow?.flow === 'new' ? 'new' : 'existing');
     setDisplayName(user?.name || flow?.userName || '');
+    setReady(true);
   }, [user]);
 
   useEffect(() => {
+    if (!ready) return;
     const t = setInterval(() => {
       setCountdown((c) => {
         if (c <= 1) {
           clearInterval(t);
-          clearAuthFlow();
-          router.replace(target);
+          if (!redirectedRef.current) {
+            redirectedRef.current = true;
+            clearAuthFlow();
+            router.replace(target);
+          }
           return 0;
         }
         return c - 1;
       });
     }, 1000);
     return () => clearInterval(t);
-  }, [router, target]);
+  }, [ready, router, target]);
 
   const title =
     flowKind === 'new'
@@ -58,7 +68,8 @@ export default function AuthSuccessPage() {
         ? 'Your new account is verified and ready for 10-minute grocery delivery.'
         : 'Your Swipto account is ready. Fresh groceries and daily essentials are just a tap away.';
 
-  const ctaLabel = target.startsWith('/checkout')
+  const isCheckout = flowKind === 'checkout';
+  const ctaLabel = isCheckout
     ? 'Continue to Checkout'
     : target.startsWith('/cart')
       ? 'Return to Cart'
@@ -71,9 +82,9 @@ export default function AuthSuccessPage() {
       eyebrow="Signed In"
       footer={
         <span>
-          Manage addresses &amp; preferences in{' '}
-          <Link href="/profile" className="text-[#006B39] underline">
-            My Account
+          Fresh groceries delivered in minutes. Need help?{' '}
+          <Link href="/account/support" className="text-[#006B39] underline">
+            Support
           </Link>
           .
         </span>
@@ -102,14 +113,19 @@ export default function AuthSuccessPage() {
           <p className="text-[14px] text-[#525252]">{subtitle}</p>
         </div>
 
-        <Link
-          href={target}
-          onClick={() => clearAuthFlow()}
-          className="h-[52px] w-full rounded-xl bg-[#008749] hover:bg-[#006B39] text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors mt-2"
+        <button
+          type="button"
+          onClick={() => {
+            if (redirectedRef.current) return;
+            redirectedRef.current = true;
+            clearAuthFlow();
+            router.replace(target);
+          }}
+          className="h-[52px] w-full rounded-xl bg-[#008749] hover:bg-[#006B39] text-white text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors mt-2 cursor-pointer"
         >
           <span>{ctaLabel}</span>
           <ArrowRight size={18} />
-        </Link>
+        </button>
 
         <div className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F7F8FA] border border-[#E8E8E8] text-[12px] text-[#525252]">
           <Clock size={15} className="text-[#006B39]" />

@@ -287,7 +287,7 @@ export default function CartPage() {
               onClick={() => {
                 if (!isAuthenticated) {
                   toast.error('Please login to continue');
-                  router.push('/login?redirect=checkout');
+                  router.push('/login?redirect=/checkout');
                   return;
                 }
                 router.push('/checkout');
