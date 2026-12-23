@@ -2,6 +2,9 @@
   "name": "swiftoo-api",
   "version": "2.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0 <25"
+  },
   "scripts": {
     "prebuild": "prisma generate",
     "build": "nest build",
