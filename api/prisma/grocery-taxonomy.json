@@ -1,0 +1,219 @@
+[
+  {
+    "name": "Rice & Grains",
+    "slug": "rice-grains",
+    "legacySlugs": ["rice-and-grains"],
+    "imageAlt": "Wooden bowl filled with white rice surrounded by different varieties of rice grains",
+    "subcategories": [
+      { "name": "Basmati Rice", "slug": "basmati-rice", "queries": ["Raw Basmati Rice", "basmati rice grains", "white basmati rice"] },
+      { "name": "Ponni Rice", "slug": "ponni-rice", "queries": ["Ponni rice", "Tamil Nadu boiled rice grains", "parboiled white rice grains"] },
+      { "name": "Sona Masoori Rice", "slug": "sona-masoori-rice", "queries": ["Sona Masoori rice", "medium grain white rice bowl", "Indian white rice grains"] },
+      { "name": "Idli Rice", "slug": "idli-rice", "queries": ["idli rice", "short grain parboiled rice", "white round rice grains"] },
+      { "name": "Raw Rice", "slug": "raw-rice", "queries": ["raw white rice bowl", "uncooked white rice", "rice grains bowl"] },
+      { "name": "Boiled Rice", "slug": "boiled-rice", "queries": ["parboiled rice grains", "golden parboiled rice", "steamed boiled rice grain"] },
+      { "name": "Brown Rice", "slug": "brown-rice", "queries": ["brown rice grains", "uncooked brown rice bowl", "whole grain brown rice"] },
+      { "name": "Millets & Sirudhaniyam", "slug": "millets-sirudhaniyam", "queries": ["foxtail millet grains", "Indian millets variety", "finger millet ragi pearl millet"] },
+      { "name": "Poha & Aval", "slug": "poha-aval", "queries": ["flattened rice poha", "beaten rice aval", "dry poha flakes"] }
+    ]
+  },
+  {
+    "name": "Atta, Flour & Rava",
+    "slug": "atta-flour-rava",
+    "legacySlugs": [],
+    "imageAlt": "Bowls of wheat atta flour, white flour, rava and wheat stalks",
+    "subcategories": [
+      { "name": "Wheat Atta", "slug": "wheat-atta", "queries": ["whole wheat flour atta", "wheat flour bowl wheat", "atta flour"] },
+      { "name": "Maida", "slug": "maida", "queries": ["white all purpose flour bowl", "refined wheat flour maida", "white flour spoon"] },
+      { "name": "Rice Flour", "slug": "rice-flour", "queries": ["rice flour bowl", "white rice flour", "rice flour powder"] },
+      { "name": "Ragi Flour", "slug": "ragi-flour", "queries": ["ragi flour", "finger millet flour", "millet flour bowl"] },
+      { "name": "Besan Flour", "slug": "besan-flour", "queries": ["gram flour besan", "chickpea flour bowl", "besan powder"] },
+      { "name": "Rava & Sooji", "slug": "rava-sooji", "queries": ["semolina bowl sooji", "rava semolina", "durum semolina"] },
+      { "name": "Corn Flour", "slug": "corn-flour", "queries": ["cornstarch bowl", "corn flour white", "cornmeal flour"] },
+      { "name": "Multigrain Flour", "slug": "multigrain-flour", "queries": ["whole grain flour grains", "mixed grain flour bowl", "multigrain flour"] },
+      { "name": "Idiyappam Flour", "slug": "idiyappam-flour", "queries": ["idiyappam rice noodles", "white string hoppers idiyappam", "steamed rice flour dough"] },
+      { "name": "Puttu Flour", "slug": "puttu-flour", "queries": ["Kerala puttu rice flour", "steamed puttu cylinder", "coarse rice flour"] }
+    ]
+  },
+  {
+    "name": "Dal & Pulses",
+    "slug": "dal-pulses",
+    "legacySlugs": [],
+    "imageAlt": "Assortment of yellow dal, green gram, chickpeas and red lentils in small bowls",
+    "subcategories": [
+      { "name": "Toor Dal", "slug": "toor-dal", "queries": ["toor dal pigeon pea", "yellow split pigeon peas", "arhar dal"] },
+      { "name": "Urad Dal", "slug": "urad-dal", "queries": ["urad dal white split", "black gram white lentils", "split urad dal"] },
+      { "name": "Moong Dal", "slug": "moong-dal", "queries": ["yellow moong dal split", "split mung beans yellow", "moong dal bowl"] },
+      { "name": "Chana Dal", "slug": "chana-dal", "queries": ["chana dal split chickpeas", "Bengal gram dal", "yellow chana dal"] },
+      { "name": "Masoor Dal", "slug": "masoor-dal", "queries": ["red lentils masoor dal", "split orange lentils", "masoor dal bowl"] },
+      { "name": "Green Gram", "slug": "green-gram", "queries": ["whole green mung beans", "green gram beans bowl", "mung beans"] },
+      { "name": "Chickpeas", "slug": "chickpeas", "queries": ["dried chickpeas kabuli chana", "garbanzo beans dry", "chickpeas bowl"] },
+      { "name": "Rajma", "slug": "rajma", "queries": ["red kidney beans dry", "rajma beans bowl", "kidney beans"] },
+      { "name": "Horse Gram", "slug": "horse-gram", "queries": ["horse gram kollu", "Macrotyloma uniflorum seeds", "kulthi dal"] },
+      { "name": "Other Pulses", "slug": "other-pulses", "queries": ["dried black eyed peas lobia", "mixed dry lentils pulses", "Indian pulses assortment"] }
+    ]
+  },
+  {
+    "name": "Cooking Oil & Ghee",
+    "slug": "cooking-oil-ghee",
+    "legacySlugs": ["cooking-oils-and-ghee"],
+    "imageAlt": "Golden cooking oil bottles with a small bowl of pure yellow ghee",
+    "subcategories": [
+      { "name": "Sunflower Oil", "slug": "sunflower-oil", "queries": ["sunflower oil bottle sunflower", "sunflower cooking oil", "sunflower oil bowl"] },
+      { "name": "Groundnut Oil", "slug": "groundnut-oil", "queries": ["peanut oil peanuts", "groundnut oil bottle", "peanut oil glass"] },
+      { "name": "Coconut Oil", "slug": "coconut-oil", "queries": ["coconut oil coconut jar", "virgin coconut oil bowl", "coconut oil glass"] },
+      { "name": "Gingelly Oil", "slug": "gingelly-oil", "queries": ["sesame oil sesame seeds", "sesame oil bottle", "gingelly oil"] },
+      { "name": "Rice Bran Oil", "slug": "rice-bran-oil", "queries": ["rice bran oil", "golden vegetable cooking oil bottle", "cooking oil pour"] },
+      { "name": "Mustard Oil", "slug": "mustard-oil", "queries": ["mustard oil seeds", "yellow mustard oil bottle", "sarson oil"] },
+      { "name": "Olive Oil", "slug": "olive-oil", "queries": ["extra virgin olive oil bottle olives", "olive oil glass bowl", "olive oil"] },
+      { "name": "Cold Pressed Oil", "slug": "cold-pressed-oil", "queries": ["wooden press oil seeds", "cold pressed oil bottle", "organic seed oil"] },
+      { "name": "Ghee", "slug": "ghee", "queries": ["clarified butter ghee bowl", "desi ghee jar", "yellow ghee spoon"] },
+      { "name": "Vanaspati", "slug": "vanaspati", "queries": ["solid white shortening butter bowl", "hydrogenated vegetable ghee", "cooking fat bowl"] }
+    ]
+  },
+  {
+    "name": "Spices & Masala",
+    "slug": "spices-masala",
+    "legacySlugs": ["spices-and-masala"],
+    "imageAlt": "Colourful Indian spices including turmeric, chilli powder, coriander powder, cinnamon and cardamom",
+    "subcategories": [
+      { "name": "Whole Spices", "slug": "whole-spices", "queries": ["whole Indian spices cinnamon cardamom", "star anise cloves cinnamon", "garam masala whole spices"] },
+      { "name": "Chilli Powder", "slug": "chilli-powder", "queries": ["red chili powder bowl", "Kashmiri red chilli powder", "cayenne pepper powder"] },
+      { "name": "Turmeric Powder", "slug": "turmeric-powder", "queries": ["turmeric powder bowl root", "yellow haldi powder", "turmeric spice"] },
+      { "name": "Coriander Powder", "slug": "coriander-powder", "queries": ["ground coriander powder seeds", "dhaniya powder bowl", "coriander spice powder"] },
+      { "name": "Sambar Powder", "slug": "sambar-powder", "queries": ["sambar powder masala", "South Indian spice powder bowl", "sambar masala"] },
+      { "name": "Rasam Powder", "slug": "rasam-powder", "queries": ["rasam powder spice", "Indian spice blend bowl", "pepper cumin spice powder"] },
+      { "name": "Garam Masala", "slug": "garam-masala", "queries": ["garam masala powder bowl", "ground Indian garam masala", "mixed spice powder"] },
+      { "name": "Biryani Masala", "slug": "biryani-masala", "queries": ["biryani spices masala", "bay leaf cardamom biryani spice", "Indian biryani masala"] },
+      { "name": "Chicken & Mutton Masala", "slug": "chicken-mutton-masala", "queries": ["curry masala powder bowl", "roasted red brown masala powder", "Indian meat curry spice"] },
+      { "name": "Pepper & Jeera", "slug": "pepper-jeera", "queries": ["black peppercorns cumin seeds", "black pepper whole bowl", "cumin seeds jeera"] },
+      { "name": "Other Masalas", "slug": "other-masalas", "queries": ["fenugreek seeds mustard seeds bowl", "chaat masala spice powder", "assorted ground spices bowls"] }
+    ]
+  },
+  {
+    "name": "Salt, Sugar & Jaggery",
+    "slug": "salt-sugar-jaggery",
+    "legacySlugs": [],
+    "imageAlt": "White salt crystals, sugar and traditional Indian jaggery blocks",
+    "subcategories": [
+      { "name": "Salt", "slug": "salt", "queries": ["white table salt bowl", "fine sea salt crystals", "salt spoon"] },
+      { "name": "Rock Salt", "slug": "rock-salt", "queries": ["pink Himalayan rock salt crystals", "rock salt chunks", "sendha namak"] },
+      { "name": "White Sugar", "slug": "white-sugar", "queries": ["white granulated sugar bowl", "refined white sugar crystals", "sugar spoon"] },
+      { "name": "Brown Sugar", "slug": "brown-sugar", "queries": ["brown cane sugar bowl", "demerara raw brown sugar", "brown sugar"] },
+      { "name": "Jaggery", "slug": "jaggery", "queries": ["jaggery blocks gur", "Indian jaggery cubes", "sugarcane jaggery"] },
+      { "name": "Nattu Sakkarai", "slug": "nattu-sakkarai", "queries": ["jaggery powder brown", "country sugar powder", "unrefined cane sugar powder"] },
+      { "name": "Palm Jaggery", "slug": "palm-jaggery", "queries": ["palm jaggery karupatti", "dark palm sugar blocks", "toddy palm jaggery"] },
+      { "name": "Kalkandu", "slug": "kalkandu", "queries": ["rock candy sugar crystals", "mishri sugar crystals", "white rock sugar"] },
+      { "name": "Honey", "slug": "honey", "queries": ["golden honey jar dipper", "pure honey glass jar", "honeycomb honey"] },
+      { "name": "Sugar Alternatives", "slug": "sugar-alternatives", "queries": ["stevia leaves powder", "white sweetener powder spoon", "natural sugar substitute"] }
+    ]
+  },
+  {
+    "name": "Dry Fruits & Nuts",
+    "slug": "dry-fruits-nuts",
+    "legacySlugs": ["dry-fruits-and-healthy-foods"],
+    "imageAlt": "Assortment of almonds, cashews, pistachios, walnuts, raisins and dates",
+    "subcategories": [
+      { "name": "Almonds", "slug": "almonds", "queries": ["whole raw almonds bowl", "almonds nuts", "badam almonds"] },
+      { "name": "Cashews", "slug": "cashews", "queries": ["whole cashew nuts bowl", "raw cashews", "cashew kernels"] },
+      { "name": "Pistachios", "slug": "pistachios", "queries": ["pistachios nuts bowl", "shelled green pistachios", "roasted pistachios"] },
+      { "name": "Walnuts", "slug": "walnuts", "queries": ["walnut halves kernels bowl", "shelled walnuts", "walnuts nuts"] },
+      { "name": "Raisins", "slug": "raisins", "queries": ["golden raisins bowl", "dried raisins kishmish", "sultana raisins"] },
+      { "name": "Dates", "slug": "dates", "queries": ["medjool dates fruit bowl", "dried brown dates", "dates fruit"] },
+      { "name": "Groundnuts", "slug": "groundnuts", "queries": ["shelled raw peanuts bowl", "roasted groundnuts", "peanuts kernels"] },
+      { "name": "Seeds", "slug": "seeds", "queries": ["pumpkin sunflower chia seeds", "flax seeds sesame seeds bowl", "edible seeds assortment"] },
+      { "name": "Mixed Nuts", "slug": "mixed-nuts", "queries": ["mixed nuts bowl almonds cashews", "roasted mixed nuts", "assorted tree nuts"] },
+      { "name": "Dried Fruits", "slug": "dried-fruits", "queries": ["dried figs apricots bowl", "anjeer dried figs", "dried mixed fruit"] }
+    ]
+  },
+  {
+    "name": "Breakfast & Instant Foods",
+    "slug": "breakfast-instant-foods",
+    "legacySlugs": [],
+    "imageAlt": "Oats, cornflakes, noodles, pasta and breakfast cereals",
+    "subcategories": [
+      { "name": "Oats", "slug": "oats", "queries": ["rolled oats bowl", "dry oat flakes", "oatmeal grains"] },
+      { "name": "Corn Flakes", "slug": "corn-flakes", "queries": ["corn flakes cereal bowl", "golden cornflakes", "breakfast corn flakes"] },
+      { "name": "Muesli", "slug": "muesli", "queries": ["muesli cereal oats nuts fruit", "granola muesli bowl", "dry muesli"] },
+      { "name": "Vermicelli", "slug": "vermicelli", "queries": ["roasted vermicelli seviyan", "dry thin vermicelli noodles", "semiya vermicelli"] },
+      { "name": "Noodles", "slug": "noodles", "queries": ["instant noodles dry block", "ramen noodles bowl", "cooked egg noodles"] },
+      { "name": "Pasta", "slug": "pasta", "queries": ["dry penne fusilli pasta", "uncooked macaroni pasta", "Italian dry pasta"] },
+      { "name": "Instant Breakfast Mix", "slug": "instant-breakfast-mix", "queries": ["rava upma bowl", "South Indian idli breakfast", "semolina upma"] },
+      { "name": "Ready-to-Cook Foods", "slug": "ready-to-cook-foods", "queries": ["dosa batter bowl", "parotta chapati flatbread", "raw idli dosa"] },
+      { "name": "Ready-to-Eat Foods", "slug": "ready-to-eat-foods", "queries": ["Indian curry dal rice meal", "paneer butter masala bowl", "cooked rajma chawal"] },
+      { "name": "Health Mix", "slug": "health-mix", "queries": ["sattu malt powder bowl", "roasted grain porridge drink", "ragi malt porridge"] }
+    ]
+  },
+  {
+    "name": "Snacks & Biscuits",
+    "slug": "snacks-biscuits",
+    "legacySlugs": ["snacks-and-ready-to-eat-foods", "biscuits-and-bakery-items"],
+    "imageAlt": "Potato chips, cookies, biscuits, murukku and Indian mixture",
+    "subcategories": [
+      { "name": "Chips", "slug": "chips", "queries": ["potato chips bowl", "crispy salted potato crisps", "banana chips"] },
+      { "name": "Biscuits", "slug": "biscuits", "queries": ["tea biscuits stack", "digestive butter biscuits", "plain biscuits"] },
+      { "name": "Cookies", "slug": "cookies", "queries": ["chocolate chip cookies stack", "butter cookies bakery", "baked cookies"] },
+      { "name": "Cream Biscuits", "slug": "cream-biscuits", "queries": ["sandwich cream biscuits", "chocolate cream cookies", "vanilla sandwich biscuit"] },
+      { "name": "Namkeen", "slug": "namkeen", "queries": ["Indian sev namkeen snack", "bhujia namkeen bowl", "Indian savoury snack"] },
+      { "name": "Murukku", "slug": "murukku", "queries": ["murukku South Indian snack", "chakli spiral snack", "rice flour murukku"] },
+      { "name": "Mixture", "slug": "mixture", "queries": ["South Indian mixture snack", "Madras mixture namkeen", "Bombay mix snack"] },
+      { "name": "Popcorn", "slug": "popcorn", "queries": ["popcorn bowl", "salted popped corn", "fresh popcorn kernels"] },
+      { "name": "Chocolates", "slug": "chocolates", "queries": ["dark milk chocolate bar pieces", "chocolate squares bowl", "assorted chocolates"] },
+      { "name": "Traditional Snacks", "slug": "traditional-snacks", "queries": ["peanut chikki jaggery", "thattai seedai Indian snack", "sesame laddu snack"] }
+    ]
+  },
+  {
+    "name": "Tea, Coffee & Beverages",
+    "slug": "tea-coffee-beverages",
+    "legacySlugs": ["tea-coffee-and-beverages"],
+    "imageAlt": "Tea leaves, coffee beans, a cup of South Indian filter coffee and beverages",
+    "subcategories": [
+      { "name": "Tea Powder", "slug": "tea-powder", "queries": ["loose black tea leaves", "Assam CTC tea granules", "black tea bowl"] },
+      { "name": "Green Tea", "slug": "green-tea", "queries": ["green tea cup leaves", "dried green tea leaves", "green tea infusion"] },
+      { "name": "Coffee Powder", "slug": "coffee-powder", "queries": ["ground coffee powder scoop", "roasted coffee grounds", "coffee powder beans"] },
+      { "name": "Instant Coffee", "slug": "instant-coffee", "queries": ["instant coffee granules spoon", "freeze dried coffee granules", "instant coffee cup"] },
+      { "name": "Filter Coffee", "slug": "filter-coffee", "queries": ["South Indian filter coffee", "filter kaapi steel tumbler", "Madras filter coffee"] },
+      { "name": "Health Drinks", "slug": "health-drinks", "queries": ["chocolate malt milk drink glass", "hot cocoa malted drink", "almond milk drink"] },
+      { "name": "Fruit Juices", "slug": "fruit-juices", "queries": ["fresh orange mango juice glass", "apple fruit juice glass", "fruit juice glasses"] },
+      { "name": "Soft Drinks", "slug": "soft-drinks", "queries": ["sparkling soda glass ice", "cola soft drink glass", "lemon soda fizz"] },
+      { "name": "Energy Drinks", "slug": "energy-drinks", "queries": ["citrus energy drink glass ice", "electrolyte sports drink", "amber fizzy drink"] },
+      { "name": "Drink Mixes", "slug": "drink-mixes", "queries": ["rose milk syrup glass", "lemonade drink mix powder", "iced tea powder drink"] }
+    ]
+  },
+  {
+    "name": "Pickles, Sauces & Spreads",
+    "slug": "pickles-sauces-spreads",
+    "legacySlugs": ["pickles-sauces-and-condiments"],
+    "imageAlt": "Indian mango pickle, tomato ketchup, jam and peanut butter jars",
+    "subcategories": [
+      { "name": "Pickles", "slug": "pickles", "queries": ["Indian mango pickle jar", "avakkai achar pickle", "lemon lime pickle India"] },
+      { "name": "Tomato Ketchup", "slug": "tomato-ketchup", "queries": ["tomato ketchup bowl", "red tomato sauce bottle", "ketchup spoon"] },
+      { "name": "Chilli Sauce", "slug": "chilli-sauce", "queries": ["red chili sauce bowl", "green chilli sauce", "hot chili sauce bottle"] },
+      { "name": "Soy Sauce", "slug": "soy-sauce", "queries": ["soy sauce glass bowl", "dark soy sauce bottle", "soy sauce pour"] },
+      { "name": "Mayonnaise", "slug": "mayonnaise", "queries": ["creamy mayonnaise bowl spoon", "white mayonnaise sauce", "homemade mayo jar"] },
+      { "name": "Jam", "slug": "jam", "queries": ["strawberry fruit jam jar", "mixed berry jam spoon", "raspberry jam glass"] },
+      { "name": "Peanut Butter", "slug": "peanut-butter", "queries": ["peanut butter jar peanuts", "creamy peanut butter spoon", "peanut butter bowl"] },
+      { "name": "Chocolate Spread", "slug": "chocolate-spread", "queries": ["chocolate hazelnut spread jar", "cocoa spread spoon", "chocolate cream spread"] },
+      { "name": "Vinegar", "slug": "vinegar", "queries": ["apple cider vinegar bottle", "white vinegar glass bottle", "vinegar cruet"] },
+      { "name": "Chutney Powder", "slug": "chutney-powder", "queries": ["idli podi chutney powder", "gunpowder spice powder bowl", "South Indian podi"] }
+    ]
+  },
+  {
+    "name": "Cooking Essentials",
+    "slug": "cooking-essentials",
+    "legacySlugs": [],
+    "imageAlt": "Tamarind, appalam, baking ingredients, asafoetida and traditional Indian cooking ingredients",
+    "subcategories": [
+      { "name": "Tamarind", "slug": "tamarind", "queries": ["tamarind pulp block", "tamarind fruit pods", "seedless tamarind"] },
+      { "name": "Appalam & Papad", "slug": "appalam-papad", "queries": ["papadum appalam stack", "crispy Indian papad", "fried papad"] },
+      { "name": "Vadagam", "slug": "vadagam", "queries": ["sun dried fryums vadam", "Indian rice vadam crisps", "vadagam spice balls"] },
+      { "name": "Asafoetida", "slug": "asafoetida", "queries": ["asafoetida hing powder", "asafoetida resin spice", "Ferula asafoetida"] },
+      { "name": "Baking Powder", "slug": "baking-powder", "queries": ["baking powder spoon bowl", "white baking powder", "baking ingredients flour whisk"] },
+      { "name": "Baking Soda", "slug": "baking-soda", "queries": ["sodium bicarbonate baking soda bowl", "baking soda powder spoon", "white soda powder"] },
+      { "name": "Yeast", "slug": "yeast", "queries": ["active dry yeast granules", "dry baker yeast spoon", "instant yeast bowl"] },
+      { "name": "Food Colours", "slug": "food-colours", "queries": ["natural food coloring powders", "saffron strands turmeric color", "colorful edible spice dye"] },
+      { "name": "Cooking Essence", "slug": "cooking-essence", "queries": ["vanilla extract bottle bean", "rose water essence bottle", "flavor extract dropper"] },
+      { "name": "Coconut Milk", "slug": "coconut-milk", "queries": ["coconut milk bowl coconut", "fresh thick coconut cream", "coconut milk glass"] },
+      { "name": "Soup Mixes", "slug": "soup-mixes", "queries": ["sweet corn tomato soup bowl", "vegetable clear soup bowl", "hot spiced soup"] }
+    ]
+  }
+]

@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Tamil Variable', "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Noto Sans Tamil Variable', "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-brand-primary: #008749;
+  --color-brand-primary-hover: #006B39;
+  --color-brand-bg-light: #EFFAF3;
+  --color-brand-secondary: #006B39;
+  --color-brand-secondary-bg: #E6F4EC;
+  --color-brand-accent: #FFD600;
+  --color-coral-accent: #FF6B00;
+  --color-main-bg: #F7F8FA;
+  --color-surface-subtle: #EFFAF3;
+  --color-surface-muted: #F3F5F7;
+  --color-card-border: #E8E8E8;
+  --color-text-primary: #161616;
+  --color-text-secondary: #525252;
+  --color-dark-bg: #004D29;
+  --color-navy-dark: #006B39;
+  --color-navy-light: #008749;
+}
+
+:root {
+  --brand-primary: #008749;
+  --brand-primary-hover: #006B39;
+  --brand-bg-light: #EFFAF3;
+  --brand-secondary: #006B39;
+  --brand-accent: #FFD600;
+  --main-bg: #F7F8FA;
+  --surface-subtle: #EFFAF3;
+  --card-border: #E8E8E8;
+  --text-primary: #161616;
+  --text-secondary: #525252;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  background-color: #F7F8FA;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #F7F8FA;
+  color: #161616;
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -64px;
+  z-index: 100;
+  background: #006B39;
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: top 120ms ease;
+}
+.skip-link:focus {
+  top: 12px;
+  outline: 2px solid #008749;
+  outline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid #008749;
+  outline-offset: 2px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.btn-primary {
+  @apply bg-brand-primary text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-150 hover:bg-brand-primary-hover active:scale-[0.98] inline-flex items-center justify-center min-h-[44px] disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.input-field {
+  @apply w-full px-3.5 py-3 rounded-xl border border-card-border bg-white text-text-primary placeholder:text-text-secondary/70 focus:outline-none focus:ring-2 focus:ring-brand-primary/20 focus:border-brand-primary transition-colors text-sm min-h-[44px];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root{--font-figtree:'Figtree Variable';--font-bricolage:'Bricolage Grotesque Variable';--font-tamil:'Noto Sans Tamil Variable'}
+.swipto-store {
+ --color-brand-primary:#008749; --brand-primary:#008749;--color-brand-primary-hover:#006b39;--color-brand-bg-light:#effaf3;
+ --color-brand-secondary:#006b39;--color-main-bg:#f7f8fa;--color-card-border:#e8e8e8;--color-surface-subtle:#effaf3;
+ --color-text-primary:#161616;--color-text-secondary:#525252;
+ --font-display:'Plus Jakarta Sans Variable','Noto Sans Tamil Variable',sans-serif;
+ font-family:var(--font-display);background:white;color:#161616;
+}
+.swipto-admin {
+ font-family:'Plus Jakarta Sans Variable','Noto Sans Tamil Variable',sans-serif;
+ background:#F7F8FA;
+ color:#161616;
+}
+.swipto-admin .shop-page{max-width:none;padding:0}
+.admin-card{
+ background:#fff;
+ border:1px solid #E8E8E8;
+ border-radius:16px;
+}
+.admin-input{
+ width:100%;
+ padding:10px 14px;
+ min-height:42px;
+ border:1px solid #E8E8E8;
+ background:#F7F8FA;
+ border-radius:12px;
+ font-size:14px;
+ color:#161616;
+ transition:background-color 120ms ease,border-color 120ms ease;
+}
+.admin-input:focus{
+ background:#fff;
+ outline:none;
+ border-color:#008749;
+ box-shadow:0 0 0 3px rgba(0,135,73,0.12);
+}
+.admin-btn-primary{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ background:#008749;
+ color:#fff;
+ font-weight:700;
+ font-size:13px;
+ min-height:42px;
+ padding:10px 18px;
+ border-radius:12px;
+ transition:background-color 120ms ease;
+ cursor:pointer;
+}
+.admin-btn-primary:hover{background:#006B39}
+.admin-btn-primary:disabled{opacity:0.5;pointer-events:none}
+.admin-btn-secondary{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ background:#EFFAF3;
+ color:#006B39;
+ border:1px solid #CFEBD9;
+ font-weight:700;
+ font-size:13px;
+ min-height:40px;
+ padding:8px 16px;
+ border-radius:12px;
+ transition:background-color 120ms ease;
+ cursor:pointer;
+}
+.admin-btn-secondary:hover{background:#DDF3E6}
+.admin-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:6px;
+ padding:4px 10px;
+ border-radius:9999px;
+ font-size:11px;
+ font-weight:700;
+ background:#EFFAF3;
+ color:#006B39;
+}
+.shop-page{max-width:1080px;margin:auto;padding:30px 12px;display:grid;gap:20px;min-width:0}
+.shop-page h1{font-size:clamp(24px,3vw,30px);font-weight:800;letter-spacing:-.035em}
+.shop-page h2{font-size:18px;font-weight:750;letter-spacing:-.025em}
+.shop-box{min-width:0;background:white;padding:clamp(16px,2vw,26px);border:1px solid #e4e9e6;border-radius:16px;display:grid;align-content:start;gap:16px;overflow-wrap:anywhere}
+.shop-page small{color:#59645f;font-size:13px}
+.shop-page :is(select,textarea,input:not([type=checkbox])){padding:12px;border:1px solid #d8e1db;background:#fff;border-radius:10px;width:100%;min-width:0;font-size:14px}
+.shop-page label{font-size:13px;font-weight:650;display:grid;gap:6px}
+.shop-pill{font-size:13px;font-weight:700;padding:10px 16px;color:#006b39;background:#e7f7ee;border-radius:30px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.shop-pill[aria-pressed=true]{background:#006b39;color:white}
+.shop-accent{background:#006b39;color:white;border-radius:18px;padding:clamp(20px,3vw,36px);display:grid;gap:12px}
+.shop-accent input{color:#161616}
+.shop-box summary{cursor:pointer;font-weight:650;font-size:14px}
+.shop-box details[open] summary{color:#006b39;margin-bottom:10px}
+.shop-box details{padding-bottom:12px;border-bottom:1px solid #eee;font-size:14px}
+.swipto-store button:not(:disabled){cursor:pointer}
+.swipto-store .btn-primary{background:#007641;color:white}
+.swipto-store .btn-primary:hover{background:#005c31}
+@media print{header,aside,nav,button,.print-hide{display:none!important}.shop-page{display:block}}

@@ -1,0 +1,132 @@
+[
+  {
+    "category": "Rice & Grains",
+    "slug": "rice-grains",
+    "filename": "/images/categories/rice-grains.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Atta, Flour & Rava",
+    "slug": "atta-flour-rava",
+    "filename": "/images/categories/atta-flour-rava.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Dal & Pulses",
+    "slug": "dal-pulses",
+    "filename": "/images/categories/dal-pulses.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Cooking Oil & Ghee",
+    "slug": "cooking-oil-ghee",
+    "filename": "/images/categories/cooking-oil-ghee.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Spices & Masala",
+    "slug": "spices-masala",
+    "filename": "/images/categories/spices-masala.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Salt, Sugar & Jaggery",
+    "slug": "salt-sugar-jaggery",
+    "filename": "/images/categories/salt-sugar-jaggery.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Breakfast & Instant Foods",
+    "slug": "breakfast-instant-foods",
+    "filename": "/images/categories/breakfast-instant-foods.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Tea, Coffee & Beverages",
+    "slug": "tea-coffee-beverages",
+    "filename": "/images/categories/tea-coffee-beverages.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Cooking Essentials",
+    "slug": "cooking-essentials",
+    "filename": "/images/categories/cooking-essentials.webp",
+    "source": "Original studio generated asset (Swipto internal)",
+    "sourceUrl": null,
+    "artist": "Swipto Studio (Nano Banana)",
+    "license": "Commercial use permitted (original generated asset)",
+    "downloadStatus": "GENERATED",
+    "visualVerification": "STUDIO_ART_DIRECTION_VERIFIED"
+  },
+  {
+    "category": "Dry Fruits & Nuts",
+    "slug": "dry-fruits-nuts",
+    "filename": null,
+    "downloadStatus": "MISSING",
+    "visualVerification": "MANUAL_UPLOAD_REQUIRED"
+  },
+  {
+    "category": "Snacks & Biscuits",
+    "slug": "snacks-biscuits",
+    "filename": "/images/categories/snacks-biscuits.webp",
+    "source": "Wikimedia Commons",
+    "sourceTitle": "File:Murukku or Chakli.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murukku_or_Chakli.jpg",
+    "artist": "Keerthiga",
+    "license": "CC BY-SA 4.0",
+    "downloadStatus": "DOWNLOADED",
+    "visualVerification": "VERIFIED_FOOD_PHOTO"
+  },
+  {
+    "category": "Pickles, Sauces & Spreads",
+    "slug": "pickles-sauces-spreads",
+    "filename": "/images/categories/pickles-sauces-spreads.webp",
+    "source": "Wikimedia Commons",
+    "sourceTitle": "File:Homemade Mango pickle North Indian style.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Homemade_Mango_pickle_North_Indian_style.jpg",
+    "artist": "Cloud2225",
+    "license": "CC BY-SA 4.0",
+    "downloadStatus": "DOWNLOADED",
+    "visualVerification": "VERIFIED_FOOD_PHOTO"
+  }
+]
