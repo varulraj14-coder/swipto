@@ -67,6 +67,14 @@ export default function ChooseLoginMethodPage() {
     }
   };
 
+  const [signupHref, setSignupHref] = useState('/signup');
+  useEffect(() => {
+    const flow = readAuthFlow();
+    if (flow?.redirect && (flow.redirect.startsWith('/checkout') || flow.redirect.startsWith('/payment'))) {
+      setSignupHref(`/signup?redirect=${encodeURIComponent(flow.redirect)}`);
+    }
+  }, []);
+
   return (
     <AuthShell backHref="/login">
       <div>
@@ -143,7 +151,7 @@ export default function ChooseLoginMethodPage() {
       {cfg.enableRegistration !== false && (
         <p className="text-[14px] text-[#525252] text-center pt-2">
           New to Swipto?{' '}
-          <Link href="/signup" className="text-[#006B39] font-semibold hover:underline">
+          <Link href={signupHref} className="text-[#006B39] font-semibold hover:underline">
             Create Account
           </Link>
         </p>

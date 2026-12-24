@@ -15,6 +15,7 @@ import { ReviewsModule } from './reviews/reviews.module';
 import { BannersModule } from './banners/banners.module';
 import { CouponsModule } from './coupons/coupons.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { LocationModule } from './location/location.module';
 import { CartModule } from './cart/cart.module';
 import { DispatchModule } from './dispatch/dispatch.module';
 import { OrdersModule } from './orders/orders.module';
@@ -52,6 +53,7 @@ import { GlobalHttpExceptionFilter } from './common/filters/http-exception.filte
     BannersModule,
     CouponsModule,
     CheckoutModule,
+    LocationModule,
     CartModule,
     DispatchModule,
     OrdersModule,

@@ -53,6 +53,7 @@ export class UsersService {
       label: string;
       recipientName?: string | null;
       houseNo?: string | null;
+      floor?: string | null;
       buildingName?: string | null;
       street: string;
       area?: string | null;
@@ -61,8 +62,12 @@ export class UsersService {
       state?: string | null;
       pincode: string;
       phone?: string | null;
+      formattedAddress?: string | null;
       lat?: number | null;
       lng?: number | null;
+      locationAccuracy?: number | null;
+      locationSource?: string | null;
+      confirmedAt?: string | null;
       isDefault: boolean;
     },
   ) {
@@ -76,6 +81,7 @@ export class UsersService {
           label: input.label,
           recipientName: input.recipientName || null,
           houseNo: input.houseNo || null,
+          floor: input.floor || null,
           buildingName: input.buildingName || null,
           street: input.street,
           area: input.area || null,
@@ -84,10 +90,14 @@ export class UsersService {
           state: input.state || null,
           pincode: input.pincode,
           phone: input.phone || null,
+          formattedAddress: input.formattedAddress || null,
           lat: input.lat ?? null,
           lng: input.lng ?? null,
+          locationAccuracy: input.locationAccuracy ?? null,
+          locationSource: input.locationSource || null,
+          confirmedAt: input.confirmedAt ? new Date(input.confirmedAt) : input.lat != null && input.lng != null ? new Date() : null,
           isDefault: input.isDefault,
-        },
+        } as never,
       });
     });
     return this.getProfile(userId);
@@ -100,6 +110,7 @@ export class UsersService {
       label: string;
       recipientName?: string | null;
       houseNo?: string | null;
+      floor?: string | null;
       buildingName?: string | null;
       street: string;
       area?: string | null;
@@ -108,8 +119,12 @@ export class UsersService {
       state?: string | null;
       pincode: string;
       phone?: string | null;
+      formattedAddress?: string | null;
       lat?: number | null;
       lng?: number | null;
+      locationAccuracy?: number | null;
+      locationSource?: string | null;
+      confirmedAt?: string | null;
       isDefault?: boolean;
     },
   ) {
@@ -125,6 +140,7 @@ export class UsersService {
           label: data.label,
           recipientName: data.recipientName !== undefined ? data.recipientName || null : existing.recipientName,
           houseNo: data.houseNo !== undefined ? data.houseNo || null : existing.houseNo,
+          ...(data.floor !== undefined ? { floor: data.floor || null } : {}),
           buildingName: data.buildingName !== undefined ? data.buildingName || null : existing.buildingName,
           street: data.street,
           area: data.area !== undefined ? data.area || null : existing.area,
@@ -133,10 +149,14 @@ export class UsersService {
           state: data.state !== undefined ? data.state || null : existing.state,
           pincode: data.pincode,
           phone: data.phone !== undefined ? data.phone || null : existing.phone,
+          ...(data.formattedAddress !== undefined ? { formattedAddress: data.formattedAddress || null } : {}),
           ...(data.lat !== undefined ? { lat: data.lat } : {}),
           ...(data.lng !== undefined ? { lng: data.lng } : {}),
+          ...(data.locationAccuracy !== undefined ? { locationAccuracy: data.locationAccuracy } : {}),
+          ...(data.locationSource !== undefined ? { locationSource: data.locationSource || null } : {}),
+          ...(data.confirmedAt !== undefined ? { confirmedAt: data.confirmedAt ? new Date(data.confirmedAt) : null } : {}),
           ...(data.isDefault !== undefined ? { isDefault: data.isDefault } : {}),
-        },
+        } as never,
       });
     });
     return this.getProfile(userId);

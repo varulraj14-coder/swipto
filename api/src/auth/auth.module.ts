@@ -54,6 +54,14 @@ const otpVerifySchema = z.object({
   marketingConsent: z.boolean().optional(),
 });
 
+const directRegisterSchema = z.object({
+  name: z.string().trim().min(2, 'Full name must be at least 2 characters').max(120),
+  phone: z.string().trim().min(10, 'Valid 10-digit mobile number is required').max(20),
+  email: z.string().trim().max(180).optional().nullable(),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(200),
+  marketingConsent: z.boolean().optional(),
+});
+
 const completeRegisterSchema = z.object({
   registrationToken: z.string().min(16),
   name: z.string().trim().min(2).max(120),
@@ -155,6 +163,27 @@ export class AuthController {
   @ApiOperation({ summary: 'Public non-sensitive customer authentication feature flags' })
   async config() {
     return { success: true, config: await this.authService.getPublicAuthConfig() };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('register/direct')
+  @ApiOperation({ summary: 'Direct one-step customer registration (contacts stay unverified until OTP verified)' })
+  async registerDirect(
+    @Body(new ZodValidationPipe(directRegisterSchema))
+    body: z.infer<typeof directRegisterSchema>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.authService.registerDirectCustomer(body, reqMeta(req));
+    this.setAuthCookies(res, result.accessToken, result.refreshToken, result.refreshMaxAgeMs);
+    return {
+      success: true,
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      user: result.user,
+      isNewUser: true,
+    };
   }
 
   @Public()

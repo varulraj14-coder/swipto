@@ -99,6 +99,7 @@ export default function CompleteProfilePage() {
           flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
             ? 'checkout'
             : 'new',
+        authOperation: 'signup',
         userName: res.user.name,
         registrationToken: undefined,
       });
@@ -149,7 +150,7 @@ export default function CompleteProfilePage() {
           <label htmlFor="full-name" className="text-[14px] font-semibold text-[#161616]">
             Full Name
           </label>
-          <div className="h-[52px] flex items-center border border-[#E8E8E8] rounded-xl bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749] overflow-hidden">
+          <div className="h-[52px] flex items-center border border-[#E8E8E8] rounded-xl bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749] focus-within:ring-2 focus-within:ring-[#008749]/20 transition-colors">
             <User size={17} className="text-[#525252] ml-3.5 shrink-0 pointer-events-none" />
             <input
               id="full-name"
@@ -158,7 +159,7 @@ export default function CompleteProfilePage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your full name"
-              className="flex-1 h-full px-2.5 bg-transparent border-0 text-[14px] text-[#161616] placeholder:text-[#737373] focus:outline-none focus:ring-0"
+              className="flex-1 min-w-0 h-full pl-2.5 pr-3.5 bg-transparent border-0 shadow-none text-[14px] text-[#161616] placeholder:text-[#737373] outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
             />
           </div>
         </div>

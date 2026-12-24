@@ -15,7 +15,8 @@ export default function AuthSuccessPage() {
   const [ready, setReady] = useState(false);
   const [countdown, setCountdown] = useState(2);
   const [target, setTarget] = useState('/');
-  const [flowKind, setFlowKind] = useState<'existing' | 'new' | 'checkout'>('existing');
+  const [authOperation, setAuthOperation] = useState<'login' | 'signup'>('login');
+  const [isCheckout, setIsCheckout] = useState(false);
   const [displayName, setDisplayName] = useState('');
 
   useEffect(() => {
@@ -30,45 +31,46 @@ export default function AuthSuccessPage() {
       : safeDest;
 
     setTarget(finalDest);
-    setFlowKind(isCheckoutFlow ? 'checkout' : flow?.flow === 'new' ? 'new' : 'existing');
+    setIsCheckout(isCheckoutFlow);
+    const op: 'login' | 'signup' =
+      flow?.authOperation === 'signup' || flow?.flow === 'new' ? 'signup' : 'login';
+    setAuthOperation(op);
     setDisplayName(user?.name || flow?.userName || '');
     setReady(true);
   }, [user]);
 
   useEffect(() => {
-    if (!ready) return;
-    const t = setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          clearInterval(t);
-          if (!redirectedRef.current) {
-            redirectedRef.current = true;
-            clearAuthFlow();
-            router.replace(target);
-          }
-          return 0;
-        }
-        return c - 1;
-      });
+    if (!ready || countdown <= 0) return;
+    const t = setTimeout(() => {
+      setCountdown((c) => Math.max(0, c - 1));
     }, 1000);
-    return () => clearInterval(t);
-  }, [ready, router, target]);
+    return () => clearTimeout(t);
+  }, [ready, countdown]);
+
+  useEffect(() => {
+    if (!ready || countdown > 0 || redirectedRef.current) return;
+    redirectedRef.current = true;
+    clearAuthFlow();
+    router.replace(target);
+  }, [ready, countdown, router, target]);
+
+  const firstName = displayName.trim().split(/\s+/)[0] || '';
 
   const title =
-    flowKind === 'new'
-      ? 'Welcome to Swipto!'
-      : displayName
-        ? `Welcome Back, ${displayName}!`
+    authOperation === 'signup'
+      ? firstName
+        ? `Welcome to Swipto, ${firstName}!`
+        : 'Welcome to Swipto!'
+      : firstName
+        ? `Welcome Back, ${firstName}!`
         : 'Welcome Back!';
 
-  const subtitle =
-    flowKind === 'checkout'
-      ? "You're ready to complete your order right where you left off."
-      : flowKind === 'new'
-        ? 'Your new account is verified and ready for 10-minute grocery delivery.'
-        : 'Your Swipto account is ready. Fresh groceries and daily essentials are just a tap away.';
+  const subtitle = isCheckout
+    ? "You're ready to complete your order right where you left off."
+    : authOperation === 'signup'
+      ? 'Your new Swipto account is ready for 10-minute grocery delivery.'
+      : 'Your Swipto account is ready. Fresh groceries and daily essentials are just a tap away.';
 
-  const isCheckout = flowKind === 'checkout';
   const ctaLabel = isCheckout
     ? 'Continue to Checkout'
     : target.startsWith('/cart')
@@ -79,7 +81,7 @@ export default function AuthSuccessPage() {
 
   return (
     <AuthShell
-      eyebrow="Signed In"
+      eyebrow={authOperation === 'signup' ? 'Account Created' : 'Signed In'}
       footer={
         <span>
           Fresh groceries delivered in minutes. Need help?{' '}

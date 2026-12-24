@@ -28,6 +28,7 @@ export interface CustomerAddressDto {
   label: string;
   recipientName?: string | null;
   houseNo?: string | null;
+  floor?: string | null;
   buildingName?: string | null;
   street: string;
   area?: string | null;
@@ -36,8 +37,12 @@ export interface CustomerAddressDto {
   state?: string | null;
   pincode: string;
   phone?: string | null;
+  formattedAddress?: string | null;
   lat?: number | null;
   lng?: number | null;
+  locationAccuracy?: number | null;
+  locationSource?: string | null;
+  confirmedAt?: string | null;
   isDefault: boolean;
 }
 

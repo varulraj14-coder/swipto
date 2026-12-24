@@ -66,6 +66,7 @@ export default function LoginPasswordPage() {
           flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
             ? 'checkout'
             : 'existing',
+        authOperation: 'login',
         userName: res.user.name,
       });
       router.replace('/auth/success');
@@ -88,6 +89,14 @@ export default function LoginPasswordPage() {
       toast.error((err as Error).message || 'Could not send OTP.');
     }
   };
+
+  const [signupHref, setSignupHref] = useState('/signup');
+  useEffect(() => {
+    const flow = readAuthFlow();
+    if (flow?.redirect && (flow.redirect.startsWith('/checkout') || flow.redirect.startsWith('/payment'))) {
+      setSignupHref(`/signup?redirect=${encodeURIComponent(flow.redirect)}`);
+    }
+  }, []);
 
   return (
     <AuthShell backHref="/login/method">
@@ -158,7 +167,7 @@ export default function LoginPasswordPage() {
 
       <p className="text-[14px] text-[#525252] text-center">
         Don&apos;t have an account?{' '}
-        <Link href="/signup" className="text-[#006B39] font-semibold hover:underline">
+        <Link href={signupHref} className="text-[#006B39] font-semibold hover:underline">
           Sign Up
         </Link>
       </p>

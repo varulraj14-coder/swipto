@@ -39,6 +39,7 @@ export function StorefrontHeader({
   const [internalCartOpen, setInternalCartOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
+  const locAnchorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -64,7 +65,15 @@ export function StorefrontHeader({
   const preferredAddr = user?.addresses?.find((a) => a.isDefault) ?? user?.addresses?.[0];
   const locText =
     selectedLocation?.label?.split(',').slice(0, 2).join(',') ||
-    (preferredAddr ? `${preferredAddr.city} ${preferredAddr.pincode}` : 'Adyar, Chennai 600020');
+    (preferredAddr
+      ? [preferredAddr.area || preferredAddr.street, preferredAddr.city, preferredAddr.pincode]
+          .filter(Boolean)
+          .slice(0, 2)
+          .join(', ')
+      : 'Select Delivery Location');
+  const deliveryMessage = selectedLocation?.estimatedMinutes
+    ? `Delivery in ${selectedLocation.estimatedMinutes} mins`
+    : 'Fast local delivery';
 
   const accountItems = [
     { href: '/profile', label: 'My Profile', Icon: User },
@@ -112,20 +121,32 @@ export function StorefrontHeader({
 
             {!forceMobile && <div className="hidden sm:block w-px h-7 bg-[#E8E8E8]" />}
 
-            <button
-              type="button"
-              onClick={() => setLocOpen(true)}
-              className="flex flex-col items-start text-left hover:bg-[#F7F8FA] px-2 py-1 rounded-[10px] transition-colors cursor-pointer"
-            >
-              <span className="text-[12px] leading-[14px] tracking-[0.2px] text-[#008749] font-bold flex items-center gap-1">
-                <Zap size={12} fill="currentColor" aria-hidden="true" />
-                <span>{config.deliveryMessage || 'Delivery in 10 mins'}</span>
-              </span>
-              <span className="text-[12px] text-[#161616] font-medium flex items-center gap-0.5 max-w-[140px] sm:max-w-[210px] truncate">
-                <span className="truncate">{locText}</span>
-                <ChevronDown size={14} className="text-[#737373] shrink-0" />
-              </span>
-            </button>
+            <div ref={locAnchorRef} className="sm:relative">
+              <button
+                type="button"
+                onClick={() => setLocOpen((v) => !v)}
+                aria-expanded={locOpen}
+                aria-haspopup="dialog"
+                className="flex flex-col items-start text-left hover:bg-[#F7F8FA] px-2 py-1 rounded-[10px] transition-colors cursor-pointer"
+              >
+                <span className="text-[12px] leading-[14px] tracking-[0.2px] text-[#008749] font-bold flex items-center gap-1">
+                  <Zap size={12} fill="currentColor" aria-hidden="true" />
+                  <span>{deliveryMessage}</span>
+                </span>
+                <span className="text-[12px] text-[#161616] font-medium flex items-center gap-0.5 max-w-[140px] sm:max-w-[210px] truncate">
+                  <span className="truncate">{locText}</span>
+                  <ChevronDown
+                    size={14}
+                    className={`text-[#737373] shrink-0 transition-transform ${locOpen ? 'rotate-180' : ''}`}
+                  />
+                </span>
+              </button>
+              <LocationSelector
+                open={locOpen}
+                onClose={() => setLocOpen(false)}
+                anchorRef={locAnchorRef}
+              />
+            </div>
           </div>
 
           {/* Desktop Search Bar */}
@@ -259,7 +280,6 @@ export function StorefrontHeader({
         </div>
       </header>
 
-      <LocationSelector open={locOpen} onClose={() => setLocOpen(false)} />
       {!onOpenCart && (
         <QuickCartDrawer open={internalCartOpen} onClose={() => setInternalCartOpen(false)} />
       )}

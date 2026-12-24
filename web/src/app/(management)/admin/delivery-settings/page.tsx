@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ArrowDown,
   ArrowUp,
@@ -21,6 +22,18 @@ import type {
 } from '@/shared/types';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { adminApi } from '@/lib/api';
+
+const StoreLocationMap = dynamic(
+  () => import('@/components/admin/StoreLocationMap'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[300px] rounded-xl bg-[#F7F8FA] border border-[#E8E8E8] flex items-center justify-center text-xs text-[#737373]">
+        Loading store map…
+      </div>
+    ),
+  },
+);
 
 type TabKey = 'area' | 'charges' | 'time' | 'instructions' | 'tracking';
 
@@ -352,6 +365,20 @@ export default function AdminDeliverySettingsPage() {
                   className="admin-input tabular-nums"
                 />
               </div>
+            </div>
+
+            <div className="pt-2">
+              <StoreLocationMap
+                lat={settings.storeLat}
+                lng={settings.storeLng}
+                radiusKm={settings.maxDeliveryRadiusKm}
+                storeName={settings.storeName}
+                onChange={(nextLat, nextLng) =>
+                  setSettings((prev) =>
+                    prev ? { ...prev, storeLat: nextLat, storeLng: nextLng } : prev,
+                  )
+                }
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-[#E8E8E8]">

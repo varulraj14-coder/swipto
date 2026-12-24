@@ -40,6 +40,7 @@ export const addressSchema = z.object({
   label: z.string().trim().min(1).max(40).default('Home'),
   recipientName: z.string().trim().max(100).optional().nullable(),
   houseNo: z.string().trim().max(100).optional().nullable(),
+  floor: z.string().trim().max(40).optional().nullable(),
   buildingName: z.string().trim().max(120).optional().nullable(),
   street: z.string().trim().min(2, 'Street address is required').max(300),
   area: z.string().trim().max(150).optional().nullable(),
@@ -48,8 +49,12 @@ export const addressSchema = z.object({
   state: z.string().trim().max(100).optional().nullable(),
   pincode: z.string().trim().regex(/^\d{6}$/, 'Valid 6-digit pincode is required'),
   phone: z.string().trim().max(20).optional().nullable(),
+  formattedAddress: z.string().trim().max(500).optional().nullable(),
   lat: z.number().finite().min(-90).max(90).optional().nullable(),
   lng: z.number().finite().min(-180).max(180).optional().nullable(),
+  locationAccuracy: z.number().finite().min(0).max(100000).optional().nullable(),
+  locationSource: z.enum(['GPS', 'MAP_PIN', 'SEARCH', 'SAVED', 'MANUAL']).optional().nullable(),
+  confirmedAt: z.string().optional().nullable(),
   isDefault: z.boolean().optional().default(false),
 });
 

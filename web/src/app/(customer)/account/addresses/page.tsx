@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CheckCircle2, LocateFixed, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { customerApi } from '@/lib/api';
+import { watchBestPosition } from '@/lib/geolocation';
 import { useStore } from '@/providers/StoreProvider';
 import { formatFullAddress } from '@/components/checkout/AddressDrawer';
 import type { CustomerAddressDto, ServiceabilityResultDto, UserDto } from '@/shared/types';
@@ -144,28 +145,46 @@ export default function SavedAddressesPage() {
     setDrawerOpen(true);
   };
 
+  const cancelGpsRef = React.useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cancelGpsRef.current?.();
+      cancelGpsRef.current = null;
+    };
+  }, []);
+
   const handleUseLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser.');
-      return;
-    }
+    cancelGpsRef.current?.();
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    cancelGpsRef.current = watchBestPosition({
+      targetAccuracyMeters: 18,
+      timeoutMs: 20_000,
+      onUpdate: (best) => {
         setForm((p) => ({
           ...p,
-          lat: pos.coords.latitude.toFixed(6),
-          lng: pos.coords.longitude.toFixed(6),
+          lat: String(best.lat),
+          lng: String(best.lng),
+        }));
+      },
+      onComplete: (best) => {
+        cancelGpsRef.current = null;
+        setForm((p) => ({
+          ...p,
+          lat: String(best.lat),
+          lng: String(best.lng),
         }));
         setLocating(false);
-        toast.success('Pin updated to your current location');
+        toast.success(
+          `Pin updated (±${best.accuracy}m — ${best.tierLabel})`,
+        );
       },
-      () => {
+      onError: (err) => {
+        cancelGpsRef.current = null;
         setLocating(false);
-        toast.error('Location access denied. Drag the pin or enter your address manually.');
+        toast.error(err.message);
       },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    });
   };
 
   const handleSave = async (e: React.FormEvent) => {

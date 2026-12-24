@@ -7,6 +7,7 @@ export interface AuthFlowState {
   marketingConsent?: boolean;
   redirect?: string;
   flow?: 'existing' | 'new' | 'checkout';
+  authOperation?: 'login' | 'signup';
   userName?: string;
 }
 

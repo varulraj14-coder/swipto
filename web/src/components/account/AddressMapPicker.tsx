@@ -11,6 +11,8 @@ interface AddressMapPickerProps {
   height?: number;
 }
 
+const GEOAPIFY_MAP_KEY = process.env.NEXT_PUBLIC_GEOAPIFY_MAP_KEY || '';
+
 export default function AddressMapPicker({
   lat,
   lng,
@@ -32,10 +34,21 @@ export default function AddressMapPicker({
       zoomControl: true,
     });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map);
+    if (GEOAPIFY_MAP_KEY.trim()) {
+      L.tileLayer(
+        `https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=${encodeURIComponent(GEOAPIFY_MAP_KEY.trim())}`,
+        {
+          attribution:
+            'Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> | &copy; OpenStreetMap',
+          maxZoom: 20,
+        },
+      ).addTo(map);
+    } else {
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19,
+      }).addTo(map);
+    }
 
     const icon = L.divIcon({
       className: 'swipto-pin-marker',
@@ -47,12 +60,12 @@ export default function AddressMapPicker({
     const marker = L.marker([lat, lng], { draggable: true, icon }).addTo(map);
     marker.on('dragend', () => {
       const pos = marker.getLatLng();
-      onChangeRef.current(Number(pos.lat.toFixed(6)), Number(pos.lng.toFixed(6)));
+      onChangeRef.current(Number(pos.lat.toFixed(7)), Number(pos.lng.toFixed(7)));
     });
 
     map.on('click', (e: L.LeafletMouseEvent) => {
       marker.setLatLng(e.latlng);
-      onChangeRef.current(Number(e.latlng.lat.toFixed(6)), Number(e.latlng.lng.toFixed(6)));
+      onChangeRef.current(Number(e.latlng.lat.toFixed(7)), Number(e.latlng.lng.toFixed(7)));
     });
 
     mapRef.current = map;

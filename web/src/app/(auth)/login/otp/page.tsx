@@ -71,6 +71,7 @@ export default function LoginOtpPage() {
           registrationToken: res.registrationToken,
           maskedContact: res.maskedContact || masked,
           flow: 'new',
+          authOperation: 'signup',
         });
         toast.success('Contact verified! Complete your profile to create your account.');
         router.push('/signup/profile');
@@ -85,6 +86,7 @@ export default function LoginOtpPage() {
             flow?.redirect?.startsWith('/checkout') || flow?.redirect?.startsWith('/payment')
               ? 'checkout'
               : 'existing',
+          authOperation: 'login',
           userName: res.user.name,
         });
         router.replace('/auth/success');

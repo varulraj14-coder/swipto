@@ -20,8 +20,7 @@ import {
 import type { ProductDto } from '@/shared/types';
 import { customerApi, getProductImageUrl } from '@/lib/api';
 import { useStore } from '@/providers/StoreProvider';
-import { Dialog } from '@/components/ui/Dialog';
-import { Button } from '@/components/ui/Button';
+import { LocationSelector } from '@/components/storefront/LocationSelector';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -32,7 +31,6 @@ export function Navbar() {
     cartCount,
     cartSubtotal,
     selectedLocation,
-    setSelectedLocation,
     logout,
   } = useStore();
 
@@ -44,11 +42,9 @@ export function Navbar() {
   const preferred =
     user?.addresses?.find((a) => a.isDefault) ?? user?.addresses?.[0];
   const fallback = preferred ? preferred.city + ', ' + preferred.pincode : '';
-  const [cityInput, setCityInput] = useState(
-    selectedLocation?.label || fallback,
-  );
   const searchRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const locAnchorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -130,29 +126,35 @@ export function Navbar() {
               </span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                setCityInput(selectedLocation?.label || fallback);
-                setShowLocationModal(true);
-              }}
-              aria-label="Change delivery location"
-              className="hidden lg:flex items-center gap-2 bg-main-bg hover:bg-surface-subtle px-3.5 py-2 rounded-xl border border-card-border transition-colors min-h-[44px] cursor-pointer"
-            >
-              <MapPin
-                size={15}
-                className="text-brand-primary shrink-0"
-                aria-hidden="true"
+            <div ref={locAnchorRef} className="hidden lg:block relative">
+              <button
+                type="button"
+                onClick={() => setShowLocationModal((v) => !v)}
+                aria-expanded={showLocationModal}
+                aria-haspopup="dialog"
+                aria-label="Change delivery location"
+                className="flex items-center gap-2 bg-main-bg hover:bg-surface-subtle px-3.5 py-2 rounded-xl border border-card-border transition-colors min-h-[44px] cursor-pointer"
+              >
+                <MapPin
+                  size={15}
+                  className="text-brand-primary shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="text-xs font-semibold text-text-primary max-w-[180px] truncate">
+                  {selectedLocation?.label || fallback || 'Select Delivery Location'}
+                </span>
+                <ChevronDown
+                  size={14}
+                  className={`text-text-secondary shrink-0 transition-transform ${showLocationModal ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+              <LocationSelector
+                open={showLocationModal}
+                onClose={() => setShowLocationModal(false)}
+                anchorRef={locAnchorRef}
               />
-              <span className="text-xs font-semibold text-text-primary max-w-[165px] truncate">
-                {selectedLocation?.label || fallback || 'Select location'}
-              </span>
-              <ChevronDown
-                size={14}
-                className="text-text-secondary shrink-0"
-                aria-hidden="true"
-              />
-            </button>
+            </div>
           </div>
 
           <Link
@@ -348,48 +350,6 @@ export function Navbar() {
         </div>
       </div>
 
-      <Dialog
-        open={showLocationModal}
-        onClose={() => setShowLocationModal(false)}
-        title="Delivery Location"
-        description="Choose a shopping area. Confirm the delivery address at checkout."
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSelectedLocation({ label: cityInput.trim() || fallback });
-            setShowLocationModal(false);
-          }}
-          className="space-y-4"
-        >
-          <div>
-            <label
-              htmlFor="delivery-location-input"
-              className="block text-xs font-bold text-text-secondary mb-1.5"
-            >
-              Area / Pincode
-            </label>
-            <input
-              id="delivery-location-input"
-              type="text"
-              value={cityInput}
-              onChange={(e) => setCityInput(e.target.value)}
-              className="input-field"
-              placeholder="e.g. Velachery, Chennai 600042"
-            />
-          </div>
-          <div className="flex justify-end gap-2.5">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowLocationModal(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit">Save Location</Button>
-          </div>
-        </form>
-      </Dialog>
     </header>
   );
 }

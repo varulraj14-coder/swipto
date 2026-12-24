@@ -82,21 +82,21 @@ export function MobileInput({
         )}
       </div>
       <div
-        className={`h-[52px] flex items-center border rounded-xl overflow-hidden transition-colors ${
+        className={`h-[52px] flex items-center border rounded-xl transition-colors ${
           verified
             ? 'border-[#008749]/40 bg-[#EFFAF3]/40'
             : error
-              ? 'border-[#DC2626] bg-white'
-              : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749]'
+              ? 'border-[#DC2626] bg-white focus-within:ring-2 focus-within:ring-[#DC2626]/15'
+              : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749] focus-within:ring-2 focus-within:ring-[#008749]/20'
         }`}
       >
-        <div className="flex items-center gap-1.5 px-3.5 h-full border-r border-[#E8E8E8] shrink-0">
+        <div className="flex items-center gap-1.5 pl-3.5 pr-2 h-full shrink-0 select-none">
           <span aria-hidden="true" className="text-[16px] leading-none">
             🇮🇳
           </span>
           <span className="text-[14px] font-semibold text-[#161616]">+91</span>
         </div>
-        <Smartphone size={17} className="text-[#525252] ml-3 shrink-0 pointer-events-none" />
+        <Smartphone size={17} className="text-[#525252] ml-1 shrink-0 pointer-events-none" />
         <input
           id={id}
           type="tel"
@@ -106,7 +106,7 @@ export function MobileInput({
           value={value}
           onChange={(e) => onChange?.(e.target.value.replace(/\D/g, '').slice(0, 10))}
           placeholder="Enter 10-digit mobile number"
-          className="flex-1 h-full px-2.5 bg-transparent border-0 text-[14px] text-[#161616] placeholder:text-[#737373] focus:outline-none focus:ring-0 tabular-nums"
+          className="flex-1 min-w-0 h-full pl-2.5 pr-3.5 bg-transparent border-0 shadow-none text-[14px] text-[#161616] placeholder:text-[#737373] outline-none focus:outline-none focus-visible:outline-none focus:ring-0 tabular-nums"
         />
       </div>
       {error && <p className="text-[12px] text-[#DC2626]">{error}</p>}
@@ -146,12 +146,12 @@ export function EmailInput({
         )}
       </div>
       <div
-        className={`h-[52px] flex items-center border rounded-xl overflow-hidden transition-colors ${
+        className={`h-[52px] flex items-center border rounded-xl transition-colors ${
           verified
             ? 'border-[#008749]/40 bg-[#EFFAF3]/40'
             : error
-              ? 'border-[#DC2626] bg-white'
-              : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749]'
+              ? 'border-[#DC2626] bg-white focus-within:ring-2 focus-within:ring-[#DC2626]/15'
+              : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749] focus-within:ring-2 focus-within:ring-[#008749]/20'
         }`}
       >
         <Mail size={17} className="text-[#525252] ml-3.5 shrink-0 pointer-events-none" />
@@ -163,7 +163,7 @@ export function EmailInput({
           value={value}
           onChange={(e) => onChange?.(e.target.value)}
           placeholder="you@example.com"
-          className="flex-1 h-full px-2.5 bg-transparent border-0 text-[14px] text-[#161616] placeholder:text-[#737373] focus:outline-none focus:ring-0"
+          className="flex-1 min-w-0 h-full pl-2.5 pr-3.5 bg-transparent border-0 shadow-none text-[14px] text-[#161616] placeholder:text-[#737373] outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
         />
       </div>
       {error && <p className="text-[12px] text-[#DC2626]">{error}</p>}
@@ -195,10 +195,10 @@ export function PasswordInput({
         {label}
       </label>
       <div
-        className={`h-[52px] flex items-center border rounded-xl overflow-hidden transition-colors ${
+        className={`h-[52px] flex items-center border rounded-xl transition-colors ${
           error
-            ? 'border-[#DC2626] bg-white'
-            : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749]'
+            ? 'border-[#DC2626] bg-white focus-within:ring-2 focus-within:ring-[#DC2626]/15'
+            : 'border-[#E8E8E8] bg-[#F7F8FA] focus-within:bg-white focus-within:border-[#008749] focus-within:ring-2 focus-within:ring-[#008749]/20'
         }`}
       >
         <Lock size={17} className="text-[#525252] ml-3.5 shrink-0 pointer-events-none" />
@@ -209,13 +209,13 @@ export function PasswordInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 h-full px-2.5 bg-transparent border-0 text-[14px] text-[#161616] placeholder:text-[#737373] focus:outline-none focus:ring-0"
+          className="flex-1 min-w-0 h-full pl-2.5 pr-1 bg-transparent border-0 shadow-none text-[14px] text-[#161616] placeholder:text-[#737373] outline-none focus:outline-none focus-visible:outline-none focus:ring-0"
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
-          className="px-3.5 h-full text-[#525252] hover:text-[#161616] cursor-pointer"
+          className="px-3.5 h-full flex items-center justify-center shrink-0 text-[#525252] hover:text-[#161616] rounded-r-xl outline-none focus-visible:ring-2 focus-visible:ring-[#008749]/30 cursor-pointer"
         >
           {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>

@@ -1167,6 +1167,21 @@ export class CheckoutController {
     return { success: true, session: await this.checkoutService.saveSession(user.id, body) };
   }
 
+  @Public()
+  @Post('checkout/serviceability-check')
+  @ApiOperation({ summary: 'Public delivery serviceability check by pincode or coordinates' })
+  async checkPublicServiceability(
+    @Body(new ZodValidationPipe(serviceabilityCheckSchema))
+    body: z.infer<typeof serviceabilityCheckSchema>,
+  ) {
+    const result = await this.checkoutService.checkServiceability(null, {
+      pincode: body.pincode,
+      lat: body.lat,
+      lng: body.lng,
+    });
+    return { success: true, result };
+  }
+
   @Post('checkout/serviceability')
   @Roles(USER_ROLES.CUSTOMER)
   @ApiBearerAuth()

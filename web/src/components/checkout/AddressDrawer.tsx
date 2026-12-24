@@ -14,6 +14,7 @@ import {
 import toast from 'react-hot-toast';
 import type { CustomerAddressDto, UserDto } from '@/shared/types';
 import { customerApi } from '@/lib/api';
+import { watchBestPosition } from '@/lib/geolocation';
 
 export function formatFullAddress(addr: Partial<CustomerAddressDto>): string {
   const parts = [
@@ -57,8 +58,8 @@ const EMPTY_FORM: AddressFormState = {
   street: '',
   area: '',
   landmark: '',
-  city: 'Chennai',
-  state: 'Tamil Nadu',
+  city: '',
+  state: '',
   pincode: '',
   lat: '',
   lng: '',
@@ -91,9 +92,13 @@ export function AddressDrawer({
   const [form, setForm] = useState<AddressFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [locating, setLocating] = useState(false);
+  const cancelGpsRef = React.useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!open) {
+      cancelGpsRef.current?.();
+      cancelGpsRef.current = null;
+      setLocating(false);
       setMode('list');
       setEditingId(null);
     }
@@ -144,31 +149,36 @@ export function AddressDrawer({
   };
 
   const handleUseCurrentLocation = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      toast.error('Geolocation is not supported in this browser. Please enter coordinates manually.');
-      return;
-    }
+    cancelGpsRef.current?.();
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
+    cancelGpsRef.current = watchBestPosition({
+      targetAccuracyMeters: 18,
+      timeoutMs: 20_000,
+      onUpdate: (best) => {
         setForm((prev) => ({
           ...prev,
-          lat: pos.coords.latitude.toFixed(6),
-          lng: pos.coords.longitude.toFixed(6),
+          lat: String(best.lat),
+          lng: String(best.lng),
+        }));
+      },
+      onComplete: (best) => {
+        cancelGpsRef.current = null;
+        setForm((prev) => ({
+          ...prev,
+          lat: String(best.lat),
+          lng: String(best.lng),
         }));
         setLocating(false);
-        toast.success('Current location captured. Complete your street and PIN code.');
-      },
-      (err) => {
-        setLocating(false);
-        toast.error(
-          err.code === err.PERMISSION_DENIED
-            ? 'Location permission denied. You can enter your address manually.'
-            : 'Unable to fetch current location. Please enter manually.',
+        toast.success(
+          `Location captured (±${best.accuracy}m — ${best.tierLabel}). Verify your street and PIN code.`,
         );
       },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+      onError: (err) => {
+        cancelGpsRef.current = null;
+        setLocating(false);
+        toast.error(err.message);
+      },
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

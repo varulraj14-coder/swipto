@@ -96,9 +96,13 @@ export class AuthService {
     if (!row && this.prisma.authSettings?.create) {
       row = await this.prisma.authSettings.create({ data: { key: 'default' } });
     }
+    const envEmailOtpEnabled = this.envService.get('ENABLE_EMAIL_OTP');
+    const emailOtpFlag =
+      envEmailOtpEnabled === false ? false : (row?.enableEmailOtp ?? true);
+
     return {
       enableMobileOtp: row?.enableMobileOtp ?? true,
-      enableEmailOtp: row?.enableEmailOtp ?? true,
+      enableEmailOtp: emailOtpFlag,
       enableMobilePassword: row?.enableMobilePassword ?? true,
       enableEmailPassword: row?.enableEmailPassword ?? true,
       enableRegistration: row?.enableRegistration ?? true,
@@ -121,7 +125,10 @@ export class AuthService {
       emailProvider: this.emailService?.provider ?? row?.emailProvider ?? 'mock',
       emailFromName: row?.emailFromName ?? (this.envService.get('EMAIL_FROM_NAME') || 'Swipto'),
       emailFromAddress:
-        row?.emailFromAddress ?? (this.envService.get('EMAIL_FROM_ADDRESS') || null),
+        row?.emailFromAddress ??
+        (this.envService.get('EMAIL_FROM') ||
+          this.envService.get('EMAIL_FROM_ADDRESS') ||
+          null),
       emailConfigured: this.emailService?.isConfigured ?? false,
     };
   }
@@ -308,6 +315,108 @@ export class AuthService {
   }
 
   // ---- Legacy + Unified Registration ----
+
+  async registerDirectCustomer(
+    input: {
+      name: string;
+      phone: string;
+      email?: string | null;
+      password: string;
+      marketingConsent?: boolean;
+    },
+    meta?: RequestMeta,
+  ): Promise<AuthTokensDto & { refreshMaxAgeMs: number }> {
+    const cfg = await this.getOrCreateAuthSettings();
+    if (!cfg.enableRegistration) {
+      throw new ForbiddenException('New customer registration is currently disabled.');
+    }
+
+    const normPhone = normalizeIndianPhone(input.phone);
+    if (!normPhone) {
+      throw new BadRequestException('Please enter a valid 10-digit Indian mobile number.');
+    }
+
+    const rawEmail = input.email?.trim() || '';
+    const normEmail = rawEmail ? normalizeEmail(rawEmail) : null;
+    if (rawEmail && !normEmail) {
+      throw new BadRequestException('Please enter a valid email address.');
+    }
+
+    const pwdCheck = validatePasswordPolicy(input.password);
+    if (!pwdCheck.valid) {
+      throw new BadRequestException(pwdCheck.message || 'Password does not meet security requirements.');
+    }
+
+    const digits10 = normPhone.replace(/^\+91/, '');
+    const orClauses: Array<{ email?: string; phone?: string }> = [
+      { phone: normPhone },
+      { phone: digits10 },
+    ];
+    if (normEmail) {
+      orClauses.push({ email: normEmail });
+    }
+    const existing = await this.prisma.user.findFirst({ where: { OR: orClauses } });
+    if (existing) {
+      if (normEmail && existing.email === normEmail) {
+        throw new ConflictException('An account with this email address already exists. Please login.');
+      }
+      throw new ConflictException('An account with this mobile number already exists. Please login.');
+    }
+
+    const passwordHash = await bcrypt.hash(input.password, 10);
+    const consent = Boolean(input.marketingConsent);
+
+    const user = await this.prisma.user.create({
+      data: {
+        name: input.name.trim(),
+        phone: normPhone,
+        email: normEmail,
+        passwordHash,
+        emailVerifiedAt: null,
+        phoneVerifiedAt: null,
+        passwordChangedAt: new Date(),
+        marketingConsentAt: consent ? new Date() : null,
+        role: UserRole.CUSTOMER,
+        preferences: {
+          create: {
+            promoOffers: consent,
+            whatsappEnabled: consent,
+            emailEnabled: consent,
+          },
+        },
+      },
+      include: {
+        addresses: true,
+        wishlistItems: true,
+        deliveryProfile: true,
+      },
+    });
+
+    if (normEmail) {
+      void this.emailService.sendWelcome(normEmail, user.name).catch(() => {});
+    }
+
+    await this.logSecurityEvent({
+      userId: user.id,
+      eventType: 'SIGNUP_DIRECT',
+      contactType: 'PHONE',
+      maskedTarget: maskContact('PHONE', normPhone),
+      success: true,
+      meta,
+    });
+
+    const tokens = await this.issueTokensForUser(user.id, user.email, user.role, {
+      rememberMe: true,
+      meta,
+    });
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      refreshMaxAgeMs: tokens.refreshMaxAgeMs,
+      user: serializeUser(user),
+      isNewUser: true,
+    };
+  }
 
   async registerCustomer(input: {
     name: string;
@@ -560,12 +669,18 @@ export class AuthService {
       data: { invalidatedAt: now },
     });
 
+    const emailExpiryMin = this.envService.get('EMAIL_OTP_EXPIRY_MINUTES') || 5;
+    const effectiveExpirySeconds =
+      parsed.contactType === 'EMAIL'
+        ? Math.max(60, emailExpiryMin * 60)
+        : settings.otpExpirySeconds;
+
     const code = generateOtpCode();
     const codeHash = hashOtp(code, this.otpSecret, parsed.contact, input.purpose);
-    const expiryMs = settings.otpExpirySeconds * 1000;
+    const expiryMs = effectiveExpirySeconds * 1000;
     const cooldownMs = settings.otpResendCooldownSeconds * 1000;
 
-    await this.prisma.otpChallenge.create({
+    const challenge = await this.prisma.otpChallenge.create({
       data: {
         purpose: input.purpose,
         contactType: parsed.contactType,
@@ -582,21 +697,41 @@ export class AuthService {
     });
 
     if (shouldSend) {
-      const expiryMinutes = Math.max(1, Math.round(settings.otpExpirySeconds / 60));
-      if (parsed.contactType === 'PHONE') {
-        await this.smsService.sendOtp({
-          phone: parsed.contact,
-          code,
-          purpose: input.purpose,
-          expiryMinutes,
+      const expiryMinutes = Math.max(1, Math.round(effectiveExpirySeconds / 60));
+      try {
+        if (parsed.contactType === 'PHONE') {
+          await this.smsService.sendOtp({
+            phone: parsed.contact,
+            code,
+            purpose: input.purpose,
+            expiryMinutes,
+          });
+        } else {
+          await this.emailService.sendOtp({
+            email: parsed.contact,
+            code,
+            purpose: input.purpose,
+            expiryMinutes,
+          });
+        }
+      } catch (err) {
+        // Invalidate challenge immediately if provider rejects delivery so user isn't locked on cooldown
+        await this.prisma.otpChallenge
+          .update({
+            where: { id: challenge.id },
+            data: { invalidatedAt: new Date() },
+          })
+          .catch(() => {});
+        await this.logSecurityEvent({
+          userId: targetUserId,
+          eventType: `OTP_DELIVERY_FAILED_${input.purpose}`,
+          contactType: parsed.contactType,
+          maskedTarget: maskContact(parsed.contactType, parsed.contact),
+          success: false,
+          reason: 'PROVIDER_ERROR',
+          meta: input.meta,
         });
-      } else {
-        await this.emailService.sendOtp({
-          email: parsed.contact,
-          code,
-          purpose: input.purpose,
-          expiryMinutes,
-        });
+        throw err;
       }
     }
 
@@ -620,7 +755,7 @@ export class AuthService {
       message,
       maskedContact: masked,
       contactType: parsed.contactType,
-      expiresInSeconds: settings.otpExpirySeconds,
+      expiresInSeconds: effectiveExpirySeconds,
       resendCooldownSeconds: settings.otpResendCooldownSeconds,
     };
   }

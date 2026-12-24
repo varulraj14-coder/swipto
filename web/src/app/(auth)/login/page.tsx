@@ -39,7 +39,7 @@ function LoginEntryContent() {
       writeAuthFlow({ redirect: sanitizeInternalRedirect(redirectParam) });
     } else {
       // Clear stale redirect from any aborted checkout login so normal sign-in goes to '/'
-      writeAuthFlow({ redirect: '/', flow: 'existing' });
+      writeAuthFlow({ redirect: '/', flow: 'existing', authOperation: 'login' });
       if (existing?.contact) {
         if (existing.contactType === 'email') setEmail(existing.contact);
         else setMobile(existing.contact.replace(/^\+91/, '').replace(/\D/g, '').slice(0, 10));
@@ -137,7 +137,14 @@ function LoginEntryContent() {
       {cfg.enableRegistration !== false && (
         <p className="text-[14px] text-[#525252] text-center pt-1">
           New to Swipto?{' '}
-          <Link href="/signup" className="text-[#006B39] font-semibold hover:underline">
+          <Link
+            href={
+              redirectParam
+                ? `/signup?redirect=${encodeURIComponent(sanitizeInternalRedirect(redirectParam))}`
+                : '/signup'
+            }
+            className="text-[#006B39] font-semibold hover:underline"
+          >
             Create Account
           </Link>
         </p>

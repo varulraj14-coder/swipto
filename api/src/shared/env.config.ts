@@ -48,8 +48,19 @@ export const apiEnvSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASSWORD: z.string().optional().default(''),
   RESEND_API_KEY: z.string().optional().default(''),
+  EMAIL_FROM: z.string().optional().default(''),
   EMAIL_FROM_NAME: z.string().optional().default('Swipto'),
   EMAIL_FROM_ADDRESS: z.string().optional().default(''),
+  ENABLE_EMAIL_OTP: z
+    .union([z.boolean(), z.string()])
+    .transform((v) => v === true || v === 'true')
+    .default(true),
+  EMAIL_OTP_EXPIRY_MINUTES: z.coerce.number().int().min(1).max(15).default(5),
+  // Geocoding & Maps Config (server-side only; interchangeable providers)
+  GEOCODING_PROVIDER: z.enum(['geoapify', 'photon', 'nominatim', 'none']).default('geoapify'),
+  GEOAPIFY_API_KEY: z.string().optional().default(''),
+  PHOTON_BASE_URL: z.string().optional().default(''),
+  NOMINATIM_BASE_URL: z.string().optional().default(''),
 });
 
 export type ApiEnvConfig = z.infer<typeof apiEnvSchema>;

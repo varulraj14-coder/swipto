@@ -13,10 +13,23 @@ import { useAuth } from '@/providers/AuthProvider';
 
 interface LocationState {
   label: string;
+  houseNo?: string;
+  floor?: string;
+  landmark?: string;
+  area?: string;
   city?: string;
+  state?: string;
   pincode?: string;
   lat?: number;
   lng?: number;
+  locationAccuracy?: number | null;
+  locationSource?: 'GPS' | 'MAP_PIN' | 'SEARCH' | 'SAVED' | 'MANUAL';
+  confirmedAt?: string | null;
+  serviceable?: boolean;
+  estimatedMinutes?: number | null;
+  deliveryFeePaise?: number | null;
+  distanceKm?: number | null;
+  zoneName?: string | null;
 }
 
 export function getCartLineKey(productId: string, variantId?: string | null): string {
@@ -69,7 +82,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setUser,
     setSession,
     refreshUser: authRefreshUser,
-    logout,
+    logout: authLogout,
     socket,
   } = useAuth();
 
@@ -133,6 +146,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       else window.localStorage.removeItem(LOCATION_STORAGE_KEY);
     }
   }, []);
+
+  const logout = useCallback(async () => {
+    // Clear account-specific saved address selection so it never leaks to another customer on the same device
+    if (selectedLocation?.locationSource === 'SAVED') {
+      setSelectedLocation(null);
+    }
+    await authLogout();
+  }, [authLogout, selectedLocation?.locationSource, setSelectedLocation]);
 
   const addToCart = useCallback(
     (product: ProductDto | CartItemState) => {
